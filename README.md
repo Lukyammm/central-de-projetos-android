@@ -2,7 +2,7 @@
 
 Este repositório guarda apenas os arquivos de instalação (APK) do aplicativo Central de Projetos para Android. O código fica em outro repositório.
 
-O aplicativo acompanha a Central de Projetos do Windows. Com o computador desligado, você conclui tarefas, guarda notas e prepara perguntas. A partir da versão 6.2, também responde às decisões que os projetos deixaram para você. A troca com o computador é por um arquivo que você envia e confere dos dois lados.
+O aplicativo acompanha a Central de Projetos do Windows. Com o computador desligado, você conclui tarefas, guarda notas e prepara perguntas. A versão 6.2 do aplicativo Android tem tela nova e também recebe as perguntas que os projetos deixaram para você decidir. A troca com o computador é por um arquivo que você envia e confere dos dois lados.
 
 Ele funciona sem internet e sem conta, no Android 8 ou superior. Não pede permissão de rede, de contatos ou de arquivos do aparelho.
 
@@ -30,4 +30,6 @@ Para conferir, use o `apksigner`, do Android SDK:
 apksigner verify --print-certs Central-de-Projetos.apk
 ```
 
-O Android recusa uma atualização com assinatura diferente da que já está instalada.
+No resultado, procure a linha `certificate SHA-256 digest`. O código dela tem de ser igual ao de cima, do começo ao fim. Se for diferente, não instale: o arquivo não saiu daqui.
+
+O Android também recusa uma atualização com assinatura diferente da que já está instalada.
