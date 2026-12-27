@@ -1,24 +1,27 @@
 # Central de Projetos para Android
 
-Este repositório guarda apenas os arquivos de instalação (APK) do aplicativo Central de Projetos para Android. O código fica em outro repositório.
+A Central de Projetos no celular, para instalar pelo Chrome. O código fica em outro repositório.
 
-O aplicativo acompanha a Central de Projetos do Windows. Com o computador desligado, você conclui tarefas, guarda notas e prepara perguntas. A versão 6.2 do aplicativo Android tem tela nova e também recebe as perguntas que os projetos deixaram para você decidir. A troca com o computador é por um arquivo que você envia e confere dos dois lados.
+Ela acompanha a Central de Projetos do Windows. Com o computador desligado, você conclui tarefas, responde às decisões, guarda notas e prepara perguntas. A troca com o computador é por um arquivo que você salva e confere dos dois lados.
 
-Ele funciona sem internet e sem conta, no Android 8 ou superior. Não pede permissão de rede, de contatos ou de arquivos do aparelho.
+Não tem conta e não envia seus dados para a internet: eles ficam só no aparelho.
 
-## Instalar e atualizar pelo Obtainium
+## Instalar
 
-1. Instale o [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest).
-2. No Obtainium, toque em **Adicionar aplicativo** e cole o endereço deste repositório: `https://github.com/Lukyammm/central-de-projetos-android`
-3. Toque em **Adicionar** e depois em **Instalar**.
+1. No Chrome do celular, abra [lukyammm.github.io/central-de-projetos-android](https://lukyammm.github.io/central-de-projetos-android/).
+2. Toque em **Instalar**. Se a pergunta não aparecer, abra o menu de três pontos e use **Adicionar à tela inicial**.
 
-Quando uma versão nova for publicada em [Releases](https://github.com/Lukyammm/central-de-projetos-android/releases), o Obtainium avisa. A instalação pede uma confirmação no aparelho. Os dados do aplicativo continuam depois de atualizar. Desinstalar apaga os dados.
+Depois da primeira abertura, funciona sem internet. A versão nova chega sozinha e entra na abertura seguinte.
 
-Sem o Obtainium, baixe `Central-de-Projetos.apk` na [versão mais recente](https://github.com/Lukyammm/central-de-projetos-android/releases/latest) e abra o arquivo no celular. O Android pede para autorizar a instalação por esse caminho.
+Os dados ficam dentro do Chrome, e limpar os dados dele apaga a Central. Em **Trocar com o PC**, use **Salvar cópia do celular** de tempos em tempos.
+
+## Aplicativo antigo, em APK
+
+As [versões antigas](https://github.com/Lukyammm/central-de-projetos-android/releases) continuam aqui, até a 6.1.4, e não recebem mais atualização. Para passar os dados, abra na Central nova, em **Trocar com o PC**, o arquivo que o aplicativo antigo leva ao PC. Só desinstale o antigo depois de conferir, porque isso apaga os dados dele.
 
 ## Conferir a origem do APK
 
-Todos os APKs publicados aqui têm a mesma assinatura. A impressão digital SHA-256 do certificado é:
+Todos os APKs publicados aqui, até a 6.1.4, têm a mesma assinatura. A impressão digital SHA-256 do certificado é:
 
 ```text
 c98a3ad65f9b57199627d61e6eb4b5fd6c34d1e152f0d16310a40cb5c38467f3
