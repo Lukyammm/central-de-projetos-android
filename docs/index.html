@@ -3087,7 +3087,7 @@ function swing(o,dt,wet){
  s.tilt+=((Math.atan2(-com[2],hy)+(o.lean||0)-h.tilt)*380-s.tilt*15)*d;h.tilt+=s.tilt*d;
  }
 }
-// O amassado e as costuras são desenhados aqui mesmo, sem nenhuma foto. Cada textura guarda relevo e variação de cor.
+// As tramas e as costuras são desenhadas aqui mesmo, sem nenhuma foto. Cada textura guarda relevo e variação de cor.
 function rnd(seed){let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 // Ruído que emenda nas bordas.
 function lumps(n,cells,seed,ry){
@@ -3103,12 +3103,53 @@ function relief(n,h,tone,k){
  return {n,d};
 }
 const WEAVES={
+ // Linho: fios tortos e de grossura desigual.
+ linho(){
+ const n=256,h=new Float32Array(n*n),t=new Float32Array(n*n),r=rnd(7),T=64,wa=[],we=[],ka=[],ke=[];for(let i=0;i<T;i++){wa.push(.55+r()*.55+(r()>.9?.5:0));we.push(.55+r()*.55+(r()>.88?.6:0));ka.push(r());ke.push(r())}
+ const sa=lumps(n,64,3,11),se=lumps(n,11,4,64),wob=lumps(n,8,9);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x+wob[y*n+x]*1.1,Y=y+wob[x*n+y]*1.1,i=((Math.floor(X/4)%T)+T)%T,j=((Math.floor(Y/4)%T)+T)%T,u=((X%4+4)%4)/4-.5,v=((Y%4+4)%4)/4-.5,up=(i+j)%2,A=wa[i]*(1+sa[y*n+x]*.5),B=we[j]*(1+se[y*n+x]*.5),a=Math.max(0,1-Math.abs(u)*2/A)*(up?1:.55),b=Math.max(0,1-Math.abs(v)*2/B)*(up?.55:1);h[y*n+x]=Math.max(a*A,b*B)*.62;t[y*n+x]=.5+(a>b?(ka[i]-.5)*.09+sa[y*n+x]*.2:(ke[j]-.5)*.09+se[y*n+x]*.2)-(Math.max(a,b)<.25?.24:0)}
+ return relief(n,h,t,.8);
+ },
+ // Tricô: cada malha é um V de dois gomos torcidos.
+ trico(){
+ const n=256,C=8,R=10,h=new Float32Array(n*n),t=new Float32Array(n*n),r=rnd(5),odd=Array.from({length:C*R*2},()=>r()),f=lumps(n,64,2);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let best=0,tone=.4;const u=x/n*C,v=y/n*R;for(let k=-1;k<=1;k++){const c=Math.floor(u),row=Math.floor(v)+k,fu=u-c,side=fu<.5?-1:1,cu=side<0?.27:.73,fv=v-row-.5,lean=(fu-cu)-side*(-fv)*.2,e=(lean/.235)**2+(fv/.86)**2;if(e<1){const top=Math.sqrt(1-e)*(1-.16*(fv+.8)),ply=.5+.5*Math.sin((fv*2.2+lean*side*5.5)*6.283);if(top>best){best=top;tone=.52+ply*.13+(odd[(((row%R)+R)%R)*C*2+(c%C)*2+(side>0?1:0)]-.5)*.12;best+=ply*.035}}}h[y*n+x]=Math.min(1,best*.92+f[y*n+x]*.03);t[y*n+x]=tone-(best<.35?.3*(1-best/.35):0)}
+ return relief(n,h,t,1.5);
+ },
+ // Jeans: sarja inclinada, fio tingido por cima e fio cru por baixo.
+ jeans(){
+ const n=256,h=new Float32Array(n*n),t=new Float32Array(n*n),warp=lumps(n,64,11,3),fine=lumps(n,128,12,24),r=rnd(3),k=Array.from({length:64},()=>r());
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=((x+y*1)%8+8)%8/8,ridge=Math.sin(p*3.1416),c=Math.floor(x/4)%64,white=p<.27?1:0;h[y*n+x]=.2+ridge*.65+fine[y*n+x]*.1;t[y*n+x]=.44+white*.2+warp[y*n+x]*.13+(k[c]-.5)*.1+fine[y*n+x]*.06}
+ return relief(n,h,t,.7);
+ },
+ // Malha de camiseta: colunas miúdas.
+ malha(){
+ const n=256,h=new Float32Array(n*n),t=new Float32Array(n*n),f=lumps(n,64,8),g=lumps(n,32,18,128);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=Math.abs(Math.sin(x/n*Math.PI*51.2+Math.sin(y/n*6.2832*51)*.5));h[y*n+x]=.4+c*.32+f[y*n+x]*.12;t[y*n+x]=.5+f[y*n+x]*.09+g[y*n+x]*.05+(c-.6)*.06}
+ return relief(n,h,t,.5);
+ },
+ seda(){
+ const n=256,h=new Float32Array(n*n),t=new Float32Array(n*n),a=lumps(n,6,21,128),b=lumps(n,128,22,10);
+ for(let i=0;i<n*n;i++){h[i]=.5+a[i]*.1+b[i]*.05;t[i]=.5+a[i]*.05+b[i]*.03}
+ return relief(n,h,t,.35);
+ },
+ // Náilon com reforço em grade.
+ nylon(){
+ const n=256,h=new Float32Array(n*n),t=new Float32Array(n*n),f=lumps(n,128,31);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const g=x%32<3||y%32<3?1:0,w=((x>>1)+(y>>1))%2;h[y*n+x]=.3+g*.42+w*.06+f[y*n+x]*.05;t[y*n+x]=.5+g*.07+f[y*n+x]*.03}
+ return relief(n,h,t,.55);
+ },
  // Amassado: vincos finos que se cruzam, em três tamanhos.
  vinco(){
  const n=512,h=new Float32Array(n*n),t=new Float32Array(n*n);
  for(const [c,a,s] of [[5,.5,41],[9,.32,42],[17,.17,43],[33,.07,44]]){const l=lumps(n,c,s),m=lumps(n,c+2,s+50);for(let i=0;i<n*n;i++){const e=1-Math.abs(l[i])*1.6,q=1-Math.abs(m[i])*1.6;h[i]+=a*(Math.max(0,e)**3+.6*Math.max(0,q)**3)}}
  const d=lumps(n,64,71),e=lumps(n,128,72),g=lumps(n,12,73);for(let i=0;i<n*n;i++){h[i]*=.62;t[i]=.5+d[i]*.22+e[i]*.2+g[i]*.2}
  return relief(n,h,t,3.4);
+ },
+ madeira(){
+ const n=256,h=new Float32Array(n*n),t=new Float32Array(n*n),a=lumps(n,3,81,20),b=lumps(n,6,82,128),w=lumps(n,4,83);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,g=Math.sin((y/n*14+a[i]*1.6+w[i]*.8)*6.2832);h[i]=.5+b[i]*.18+g*.1;t[i]=.5+g*.16+b[i]*.24}
+ return relief(n,h,t,.5);
  }
 };
 // Costuras, bolso, botões e estampa, no molde da frente e da manga. R relevo, G segunda cor, B linha e botão, A sombra da costura.
@@ -3197,8 +3238,6 @@ function sheetOf(nu,nv,f,closed){
 }
 const fuse=all=>{const v=[],ix=[];for(const g of all){const o=v.length/10;for(const x of g.v)v.push(x);for(const q of g.ix)ix.push(q+o)}return {v,ix}};
 const RAIL=6.6;
-// O varão é fino como um mastro; os ganchos continuam apoiados na linha de cima dele.
-const THIN=.5;
 const railMesh=()=>sheetOf(26,1,(a,b)=>{const t=a*6.2832;return [mix(-1400,1400,b),Math.cos(t)*RAIL,Math.sin(t)*RAIL,b*9,a*.4]});
 // Um fio de metal ao longo de um caminho.
 function wire(path,r,n,round){
@@ -3244,9 +3283,9 @@ function collarMesh(m){
 const paperMesh=()=>sheetOf(6,8,(a,b)=>[a-.5,-b,Math.sin(a*3.1416)*.06,a,b]);
 // As pontas do varão: a barra termina num suporte preso na parede.
 function endMesh(){
- return fuse([sheetOf(26,10,(a,b)=>{const t=a*6.2832,q=b*1.5708,r=Math.cos(q)*(RAIL+2.6);return [-Math.sin(q)*5-1,Math.cos(t)*r,Math.sin(t)*r,b,a*.4]}),sheetOf(26,2,(a,b)=>{const t=a*6.2832;return [mix(-1,16,b),Math.cos(t)*(RAIL+2.6),Math.sin(t)*(RAIL+2.6),b,a*.4]})]);
+ return fuse([sheetOf(26,10,(a,b)=>{const t=a*6.2832,q=b*1.5708,r=Math.cos(q)*(RAIL+2.6);return [-Math.sin(q)*5-1,Math.cos(t)*r,Math.sin(t)*r,b,a*.4]}),sheetOf(26,2,(a,b)=>{const t=a*6.2832;return [mix(-1,16,b),Math.cos(t)*(RAIL+2.6),Math.sin(t)*(RAIL+2.6),b,a*.4]}),wire(t=>[8,mix(0,-3,t),mix(-4,-108,t)],4.2,4,14),sheetOf(30,4,(a,b)=>{const t=a*6.2832,r=17*(1-b*.72);return [8+Math.cos(t)*r,-3+Math.sin(t)*r,-111+Math.min(3.5,b*9),b,a*.4]})]);
 }
-// O desenho do armário. Tudo passa por WebGL 1, que existe em qualquer Android 8. O pano chega como pontos numa textura e a placa de vídeo alisa as dobras.
+// A luz do armário. Tudo passa por WebGL 1, que existe em qualquer Android 8. O pano chega como pontos numa textura e a placa de vídeo alisa as dobras.
 const FAR=1500,SUB=3,TEXW=NU+3,TEXH=(NV+2)+2*(SV+2);
 const GL_CLOTH_V=`precision highp float;
 attribute vec4 g;attribute vec4 m;uniform sampler2D pos;uniform mat4 view;uniform float row,rows,flip;uniform vec3 eye;
@@ -3272,73 +3311,124 @@ varying vec3 P,N,T,B;varying vec2 uv,px;varying float hollow,back;
 void main(){vec4 w=model*vec4(p,1.);P=w.xyz;N=normalize((model*vec4(n,0.)).xyz);vec3 a=abs(n.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.);T=normalize((model*vec4(cross(a,n),0.)).xyz);B=normalize(cross(N,T));uv=m.xy;px=m.zw;hollow=0.;back=0.;gl_Position=view*w;}`;
 const GL_DEPTH_F=`precision highp float;
 void main(){float z=gl_FragCoord.z;vec4 e=fract(z*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}`;
-// O que todos usam: a sombra de uma peça na outra e a cor do céu, que alcança quem está longe.
+// Pedaços comuns de luz: sombra macia, ambiente e tom final.
 const GL_LIGHT=`precision highp float;
 varying vec3 P,N,T,B;varying vec2 uv,px;varying float hollow,back;
-uniform vec3 eye,key,sky;uniform mat4 sun;uniform sampler2D shade;uniform float dim,shadeK,taps,expo;
+uniform vec3 eye,key,keyTint,sky,ground,fill,fillTint;uniform mat4 sun;uniform sampler2D shade;uniform float dim,shadeK,taps,warm,expo;uniform vec3 pool;uniform vec4 water;
 float spow(float x,float y){return x<=0.?0.:pow(x,y);}
 vec3 vpow(vec3 x,float y){return vec3(spow(x.r,y),spow(x.g,y),spow(x.b,y));}
 vec3 unit3(vec3 v){float l=length(v);return l>1e-5?v/l:vec3(0.,0.,1.);}
 float unpack(vec4 e){return dot(e,vec4(1.,1./255.,1./65025.,1./16581375.));}
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float lit(vec3 p,vec3 n,float wide){
  if(taps<.5)return 1.;
  vec4 s=sun*vec4(p+n*2.2,1.);vec3 q=s.xyz*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;
- float a=.7,l=0.,k=0.;
+ float a=ign(gl_FragCoord.xy)*6.2832,l=0.,k=0.;
  for(int i=0;i<16;i++){if(float(i)>=taps)break;float r=sqrt((float(i)+.5)/taps)*wide,th=float(i)*2.39996+a;l+=step(q.z-shadeK*(1.+r*220.),unpack(texture2D(shade,q.xy+vec2(cos(th),sin(th))*r)));k+=1.;}
  return l/max(k,1.);
 }
+// Um estúdio de mentira para o metal e o cetim refletirem: teto claro, chão, uma janela comprida.
+vec3 room(vec3 r,float soft){
+ vec3 c=mix(ground,sky,smoothstep(-.6-soft,.7+soft,r.y));float d=dot(r,key);
+ c+=keyTint*smoothstep(.93-soft*.75,1.,d)*(2.6-soft*2.);
+ c+=keyTint*.7*(1.-smoothstep(.05,.26+soft,abs(r.x+.42)))*smoothstep(-.2-soft,.5,r.y);
+ c+=fillTint*1.2*(1.-smoothstep(.02,.2+soft,abs(r.x-.72)))*smoothstep(-.5,.4,r.y);
+ return c;
+}
+vec3 film(vec3 c){c*=expo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return vpow(clamp(c,0.,1.),1./2.2);}
+// Dentro da água da maré tudo puxa para a cor do mar, com a luz dançando.
+vec3 tide(vec3 c,vec3 p){float top=water.w+sin(p.x*.021+water.x)*7.+sin(p.x*.047-water.x*1.4)*3.;return c;}
 `;
 const GL_CLOTH_F=GL_LIGHT+`
-uniform sampler2D sheet,creases;uniform vec3 base,accent;uniform vec4 mess;uniform float part,seedy,rib;
-// Papel recortado, como as velas do mar: a cor chapada do projeto, uma sombra e uma luz, cada uma com a sua borda.
+uniform sampler2D weave,sheet,creases;uniform vec3 base,accent,yarn,metal;uniform vec4 fab,fab2;uniform vec4 mess;uniform vec2 grain,unit;uniform float part,seedy;
+// fab: aspereza, brilho de fibra, brilho de cetim, relevo da trama. fab2: transparência, contraste do tom, lavado, rib. mess: amassado, poeira, passado a ferro, molhado
 void main(){
- bool front=gl_FrontFacing;vec3 n=normalize(N);if(!front)n=-n;vec3 g=n,t=unit3(T-n*dot(T,n)),b=unit3(B-n*dot(B,n));
- vec4 s=vec4(.5,0.,0.,1.);bool plain=back>.5||part>.5||!front;if(!plain)s=texture2D(sheet,uv);
+ bool front=gl_FrontFacing;vec3 V=normalize(eye-P),n=normalize(N);if(!front)n=-n;vec3 g=n;
+ vec3 t=unit3(T-n*dot(T,n)),b=unit3(B-n*dot(B,n));
+ vec4 w=texture2D(weave,px*grain);vec4 s=vec4(.5,0.,0.,1.);float slope=0.;vec2 bump=vec2(0.);
+ bool plain=back>.5||part>.5||!front;
+ if(!plain){s=texture2D(sheet,uv);vec2 e=vec2(1.25/1024.);float hx=texture2D(sheet,uv+vec2(e.x,0.)).r-texture2D(sheet,uv-vec2(e.x,0.)).r,hy=texture2D(sheet,uv+vec2(0.,e.y)).r-texture2D(sheet,uv-vec2(0.,e.y)).r;bump+=vec2(hx/(2.*e.x*unit.x),hy/(2.*e.y*unit.y))*2.6;}
  float bead=smoothstep(.72,.9,s.b),sewn=smoothstep(.14,.34,s.b)*(1.-bead);
+ bump+=(w.rg*2.-1.)*fab.w*(1.-bead*.9);
+ if(fab2.w>0.&&part>.5){bump.x+=cos(px.x*fab2.w)*.3;}
  // Amassado: o que está em aberto fica marcado no pano.
- vec4 c1=texture2D(creases,px*vec2(.0019,.0012)+seedy,3.6);vec2 bump=(c1.rg*2.-1.)*2.1*mess.x;
- vec3 h=normalize(n*vec3(1.35,1.1,1.)-t*bump.x-b*bump.y);
- vec3 dye=vpow(mix(base,accent,plain?0.:smoothstep(.35,.65,s.g)),1./2.2);if(part>1.5)dye=vpow(accent,1./2.2);
- // Projeto parado desbota.
- dye=mix(dye,vec3(dot(dye,vec3(.35,.5,.15)))*.5+vec3(.38,.38,.35),mess.y*.20);
- vec3 low=dye*mix(vec3(.68,.73,.79),vec3(.78,.81,.85),dot(dye,vec3(.33))),high=mix(dye,vec3(1.,.97,.90),.17);
- float sh=smoothstep(.34,.62,lit(P,g,.0045)),L=dot(h,key)*sh;
- vec3 c=mix(low,dye,smoothstep(.235,.265,L));c=mix(c,high,smoothstep(.79,.81,dot(normalize(n*vec3(1.35,1.1,1.)),key)*sh));
- c=mix(c,low*.86,smoothstep(-.02,-.05,dot(h,key))*.7);
- c=mix(c,c*.80,sewn*.85);c=mix(c,mix(vec3(.97,.94,.86),dye,.08),bead);
- if(rib>0.&&part>.5)c*=1.-.07*step(0.,sin(px.x*rib*.5));
- if(!front)c=low*(px.x>399.&&part<.5?mix(1.,.72,smoothstep(.70,.95,uv.y)):.72);
- gl_FragColor=vec4(mix(sky,c*expo,dim),1.);
+ vec4 c1=texture2D(creases,px*vec2(.0041,.0036)+seedy),c2=texture2D(creases,px.yx*vec2(.0093,.0087)+seedy*1.7);
+ bump+=((c1.rg*2.-1.)*1.15+(c2.gr*2.-1.)*.5)*mess.x*(1.-bead);
+ vec3 h=normalize(n*vec3(1.45,1.2,1.)-t*bump.x-b*bump.y);
+ vec3 dye=mix(base,accent,plain?0.:s.g);
+ if(part>1.5)dye=accent;
+ float tone=(w.a-.5)*fab2.y;dye*=1.+tone;
+ // Jeans: gasta onde a costura faz relevo e deixa ver o fio cru.
+ if(fab2.z>0.){float worn=smoothstep(.55,.72,s.r)*.6+smoothstep(.56,.8,w.a)*.5+(c1.a-.5)*.35;dye=mix(dye,vec3(.62,.63,.6),clamp(worn*fab2.z,0.,.5));}
+ dye=mix(dye,yarn,sewn);dye=mix(dye,metal,bead);dye*=mix(.35,1.,s.a);
+ // Poeira assenta no que olha para cima.
+ float lay=part>.5?1.:(1.-smoothstep(4.,74.,px.y+(c1.a-.5)*46.)),dust=mess.y*clamp((smoothstep(.02,.6,g.y+(h.y-g.y)*.4)*.55+.42*smoothstep(-.5,.2,g.y))*lay*(1.+(c2.a-.5)*.6)+.03,0.,1.);
+ float cave=clamp(1.-max(0.,hollow)*.15,.28,1.)*clamp(1.+max(0.,-hollow)*.025,1.,1.12);cave*=mix(1.,.55+.45*w.b,fab.w*.5);if(px.x>399.&&part<.5)cave*=mix(.5,1.,smoothstep(0.,7.,px.y));
+ float L0=dot(h,key),sh=lit(P,g,.0035),wrap=.18+fab2.x*.25,dif=max(0.,(L0+wrap)/(1.+wrap))*mix(1.,sh,1.);
+ // Luz que atravessa linho e seda.
+ float through=fab2.x*max(0.,-dot(g,key)*.6+.25)*mix(.5,1.,sh);
+ vec3 amb=mix(ground,sky,h.y*.5+.5)*cave;float F=dot(h,fill);amb+=fillTint*max(0.,F*.8+.2)*cave*.55;
+ vec3 H=normalize(key+V);float nv=max(.02,dot(h,V)),nh=max(0.,dot(h,H)),vh=max(0.,dot(V,H)),nl=max(0.,L0);
+ float a2=fab.x*fab.x;a2*=a2;float dn=nh*nh*(a2-1.)+1.,spec=a2/(3.1416*dn*dn)*.25/(mix(nl,1.,.3)*nv+.12),fr=.04+.96*spow(clamp(1.-vh,0.,1.),5.);
+ vec3 light=keyTint*pool.x;
+ vec3 c=dye*(light*(dif+through)+amb);
+ c+=light*spec*fr*nl*sh*(1.-dust)*mix(1.,.25,fab.y)*(front?1.:.15);
+ // Fibra solta: contorno que acende contra a luz.
+ float rim=spow(clamp(1.-nv,0.,1.),3.2);c+=mix(dye,vec3(1.),.35)*rim*fab.y*(amb*1.1+light*.34*mix(.35,1.,sh));
+ if(fab.z>0.&&front){
+ // Cetim: o brilho corre ao longo do fio.
+ float th=dot(unit3(t+b*.06),H),st=sqrt(max(0.,1.-th*th)),band=spow(st,46.)*.75+spow(st,9.)*.22;
+ vec3 R=reflect(-V,h);c+=(mix(dye,vec3(1.),.42)*band*light*sh*nl*1.25+mix(dye,vec3(1.),.3)*room(R,.55)*(.12+.5*spow(clamp(1.-nv,0.,1.),3.)))*fab.z*cave*(1.-bead);
+ }
+ if(bead>.01){vec3 R=reflect(-V,normalize(mix(g,h,.6)));c=mix(c,metal*(amb*.5+light*dif*.6)+room(R,.22)*mix(.16,.62,step(.5,fab2.z)),bead*.85);}
+ if(part>2.5){c=dye*(light*dif+amb);}
+ c=mix(c,vec3(.60,.57,.50)*(light*max(0.,dot(g,key)*.6+.4)*mix(.6,1.,sh)+amb),dust*.6);
+ if(!front)c*=px.x>399.&&part<.5?mix(.95,.42,smoothstep(.70,.95,uv.y)):.42;
+ gl_FragColor=vec4(film(c*dim),1.);
 }`;
 const GL_HARD_F=GL_LIGHT+`
-uniform vec3 base;uniform float metalK;
+uniform sampler2D weave;uniform vec3 base;uniform float metalK;uniform float dusty;
 void main(){
- vec3 n=normalize(N);if(dot(n,eye-P)<0.)n=-n;float L=dot(n,key);
- vec3 c=mix(base*vec3(.72,.76,.82),base,smoothstep(.10,.16,L));if(metalK<.5)c=mix(c,mix(base,vec3(1.,.95,.85),.2),smoothstep(.80,.84,L));
- gl_FragColor=vec4(mix(sky,c*expo,dim),1.);
+ vec3 n=normalize(N),V=normalize(eye-P);if(dot(n,V)<0.)n=-n;vec4 w=texture2D(weave,uv);vec3 c;
+ float sh=lit(P,n,.003);vec3 light=keyTint*pool.x;
+ if(metalK>.5){
+ vec3 h=unit3(n+vec3(0.,(w.g-.5)*.05,(w.r-.5)*.05)),R=reflect(-V,h);float f=spow(clamp(1.-max(0.,dot(h,V)),0.,1.),5.);
+ c=mix(base,vec3(1.),f*.6)*(room(R,.16)*.95+light*spow(max(0.,dot(R,key)),60.)*2.2*sh);c*=mix(.55,1.,sh);
+ }else{
+ vec3 h=unit3(n+(w.rgr*2.-1.)*vec3(.10,.10,.06));vec3 d=base*(.62+w.a*.78);vec3 amb=mix(ground,sky,h.y*.5+.5);
+ vec3 R=reflect(-V,h);float f=.035+.4*spow(clamp(1.-max(0.,dot(h,V)),0.,1.),4.);
+ c=d*(light*max(0.,dot(h,key))*sh+amb)+room(R,.3)*f;
+ }
+ gl_FragColor=vec4(film(c*dim),1.);
 }`;
-// O fundo é o mesmo céu e o mesmo mar das outras telas, em folhas recortadas. A última folha tem a cor da página.
+// A parede do fundo: tábuas pintadas, com a sombra das roupas em cima.
 const GL_WALL_F=GL_LIGHT+`
-uniform vec3 top,high,low,sunny,land,far,mid,near,page,under;uniform vec4 span;
-float wave(float x,float l,float a,float k){return sin(x/l+k)*a+sin(x/(l*.43)-k*1.7)*a*.36;}
-float over(float y,float e){return smoothstep(e+.7,e-.7,y);}
+uniform sampler2D creases;uniform vec3 base,under;uniform vec4 span;
 void main(){
- float x=P.x,y=P.y,z=under.z,hz=under.y+58.,gap=(under.y-under.x)*.34;
- vec3 c=top;c=mix(c,high,over(y,hz+268.+wave(x,190.,9.,1.)));c=mix(c,low,over(y,hz+132.+wave(x,150.,8.,2.6)));
- c=mix(c,sunny,smoothstep(33.,31.8,length(vec2(x-span.x,y-hz-76.))));
- c=mix(c,land,over(y,hz-6.+64.*exp(-pow((x-span.x-330.)/190.,2.))+14.*exp(-pow((x-span.x-150.)/80.,2.))));
- c=mix(c,far,over(y,hz+wave(x,66.,3.2,z*.7)));c=mix(c,mid,over(y,hz-gap*.95+wave(x,84.,4.6,2.-z)));c=mix(c,near,over(y,hz-gap*1.9+wave(x,104.,5.6,4.+z*1.2)));
- c=mix(c,page,over(y,under.x+gap*.5+wave(x,150.,6.,1.2)));
- gl_FragColor=vec4(c,1.);
-}`;
+ vec3 n=vec3(0.,0.,1.);float x=P.x/66.,k=abs(fract(x)-.5)*66.,id=floor(x);
+ float groove=smoothstep(31.2,32.6,k),lip=(smoothstep(29.6,31.4,k)-groove)*sign(fract(x)-.5);
+ vec4 c1=texture2D(creases,P.xy*vec2(.0052,.0011)+id*.37),c2=texture2D(creases,P.xy*.0062);
+ n=normalize(vec3(-lip*.5+(c1.r-.5)*.09,(c2.g-.5)*.06,1.));
+ float sh=lit(P,vec3(0.,0.,1.),.012);
+ float far=length((P.xy-vec2(span.x,span.y))/span.zw),glow=exp(-far*far);
+ vec3 light=keyTint*pool.x*mix(pool.y,1.,glow);
+ vec3 d=base*(1.+(c2.a-.5)*.05+(fract(id*.618)-.5)*.045);
+ vec3 c=d*(light*max(0.,dot(n,key))*mix(.12,1.,sh)+mix(ground,sky,.62)*mix(.72,1.,glow)*mix(.8,1.,sh));
+ c*=1.-groove*.5;
+ vec3 o=film(c*dim);
+ // Embaixo, onde ficam os nomes, a madeira se desfaz na cor da tela.
+ float down=smoothstep(min(under.x,under.y),max(under.x,under.y)+.001,P.y);
+ gl_FragColor=vec4(mix(base2,o,down),1.);
+}`.replace('uniform vec3 base,under;','uniform vec3 base,under,base2;');
 const GL_PAPER_F=GL_LIGHT+`
 uniform sampler2D ink;uniform vec4 lip;
 void main(){
- vec3 n=normalize(N);if(dot(n,eye-P)<0.)n=-n;vec4 t=texture2D(ink,uv);
+ vec3 n=normalize(N),V=normalize(eye-P);if(dot(n,V)<0.)n=-n;vec4 t=texture2D(ink,uv);
  // O que está dentro do bolso não aparece.
  float out1=dot(P,lip.xyz)-lip.w;if(t.a<.4||out1<0.)discard;
- vec3 c=t.rgb*mix(.86,1.,smoothstep(.12,.20,dot(n,key)));
- gl_FragColor=vec4(mix(sky,c*expo,dim),1.);
+ float sh=lit(P,n,.003);vec3 d=vpow(clamp(t.rgb,0.,1.),2.2),light=keyTint*pool.x;
+ vec3 c=d*(light*(max(0.,dot(n,key))*.8+.12)*sh+mix(ground,sky,n.y*.5+.5)*1.05);
+ c*=1.-.42*(1.-smoothstep(0.,8.,out1))*dot(lip.xyz,lip.xyz);gl_FragColor=vec4(film(c*dim),1.);
 }`;
 const GL_MOTE_V=`precision highp float;attribute vec4 p;attribute vec2 k;uniform mat4 view;uniform float px;varying vec2 a;void main(){gl_Position=view*vec4(p.xyz,1.);gl_PointSize=max(1.5,p.w*px);a=k;}`;
 const GL_MOTE_F=`precision highp float;uniform vec3 dusty,steam;varying vec2 a;void main(){vec2 q=gl_PointCoord*2.-1.;float d=1.-dot(q,q);if(d<0.)discard;gl_FragColor=vec4(mix(dusty,steam,a.x),1.)*(a.y*mix(smoothstep(0.,.6,d),d*d*.55,a.x));}`;
@@ -3355,14 +3445,14 @@ void main(){float x=q.x*box.x,y=(1.-q.y)*box.y,t=box.w;vec4 c=vec4(0.);
  float g=(1.-smoothstep(.6,2.2,abs(y-b-10.)))*step(.35,fract(x/150.+t*.05))+(1.-smoothstep(.6,2.2,abs(y-d-12.)))*step(.5,fract(x/210.-t*.04));c=mix(c,vec4(glint,1.)*.9,g*.55);
  gl_FragColor=c;}`;
 const lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2)),lerp3=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
-// O que muda de um pano para o outro: canelado da gola, quanto amassa e quanto a tinta clareia.
+// Como a luz se comporta em cada tecido.
 const LOOKS={
- linho:{rib:0,crease:1,wash:.16},
- trico:{rib:1.25,crease:.16,wash:.03},
- jeans:{rib:0,crease:.55,wash:.02},
- malha:{rib:1.8,crease:.8,wash:.03},
- seda:{rib:0,crease:.4,wash:0},
- nylon:{rib:0,crease:.5,wash:0}
+ linho:{fab:[.86,.16,0,.62],fab2:[.55,.8,0,0],grain:[1/84,1/84],crease:1,soft:.10,wash:.16},
+ trico:{fab:[.95,.42,0,1.25],fab2:[.06,.8,0,1.25],grain:[1/51.2,1/51.2],crease:.16,soft:.06,wash:.03},
+ jeans:{fab:[.84,.06,0,.72],fab2:[0,1,.42,0],grain:[1/74,1/74],crease:.55,soft:.04,wash:.02},
+ malha:{fab:[.92,.24,0,.4],fab2:[.22,.6,0,1.8],grain:[1/72,1/72],crease:.8,soft:.07,wash:.03},
+ seda:{fab:[.42,.05,1,.34],fab2:[.4,.5,0,0],grain:[1/70,1/70],crease:.4,soft:.05,wash:0},
+ nylon:{fab:[.40,.0,.24,.5],fab2:[.16,.4,0,0],grain:[1/88,1/88],crease:.5,soft:.05,wash:0}
 };
 function Light(gl,canvas){
  if(!gl.getExtension('OES_texture_float')||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<1)return null;
@@ -3426,7 +3516,7 @@ function Light(gl,canvas){
  const drawHard=(g,u,M)=>{gl.uniformMatrix4fv(u.model,false,M);gl.bindBuffer(gl.ARRAY_BUFFER,g.v);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,24);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.i.b);gl.drawElements(gl.TRIANGLES,g.i.n,gl.UNSIGNED_INT,0)};
  const F=new Float64Array(9),model=(h,turn)=>{frame(turn===undefined?h:{...h,yaw:turn},F);return new Float32Array([F[0],F[3],F[6],0,F[1],F[4],F[7],0,F[2],F[5],F[8],0,h.x,h.y,h.z,1])},still=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
  // s: W, H, scale, cam{x,y,top}, pieces, th (tema), sub, taps
- const has=(e)=>{const m=MOULDS[e.kind];return [[weaves.vinco,()=>weave('vinco')],[sheets.has(m.name+e.look.cut),()=>sheet(m,e.look.cut)],[meshes[m.name+SUB],()=>mesh(m,SUB)]].filter(x=>!x[0])};
+ const has=(e)=>{const m=MOULDS[e.kind];return [[weaves.vinco,()=>weave('vinco')],[weaves.madeira,()=>weave('madeira')],[weaves[m.name],()=>weave(m.name)],[sheets.has(m.name+e.look.cut),()=>sheet(m,e.look.cut)],[meshes[m.name+SUB],()=>mesh(m,SUB)]].filter(x=>!x[0])};
  return {mesh,weave,sheet,load,shadow,
  // Prepara uma coisa por quadro e diz se a peça já pode entrar.
  prepare(e){const left=has(e);if(left.length)left[0][1]();return left.length<2},
@@ -3439,7 +3529,7 @@ function Light(gl,canvas){
  const L=th.key,l=Math.hypot(...L),K=L.map(v=>v/l),ux=Math.hypot(K[0],K[2]),X=[K[2]/ux,0,-K[0]/ux],Y=[K[1]*X[2],K[2]*X[0]-K[0]*X[2],-K[1]*X[0]].map((v,i)=>[K[1]*X[2]-K[2]*X[1],K[2]*X[0]-K[0]*X[2],K[0]*X[1]-K[1]*X[0]][i]);
  const mid=[cam.x,-170,-20],rx=W/2/k+130,ry=270,rz=460,d=(v,a)=>v[0]*a[0]+v[1]*a[1]+v[2]*a[2];
  const sun=new Float32Array([X[0]/rx,Y[0]/ry,-K[0]/rz,0,X[1]/rx,Y[1]/ry,-K[1]/rz,0,X[2]/rx,Y[2]/ry,-K[2]/rz,0,-d(mid,X)/rx,-d(mid,Y)/ry,d(mid,K)/rz,1]);
- const [x0,x1]=s.rail||[-1400,1400],len=(x1-x0)/2800,bar=new Float32Array([len,0,0,0,0,THIN,0,0,0,0,THIN,0,(x0+x1)/2,RAIL*(1-THIN),0,1]),ends=[];if(x0>-1300)ends.push(new Float32Array([1,0,0,0,0,THIN,0,0,0,0,THIN,0,x0,RAIL*(1-THIN),0,1]));if(x1<1300)ends.push(new Float32Array([-1,0,0,0,0,THIN,0,0,0,0,THIN,0,x1,RAIL*(1-THIN),0,1]));
+ const [x0,x1]=s.rail||[-1400,1400],len=(x1-x0)/2800,bar=new Float32Array([len,0,0,0,0,1,0,0,0,0,1,0,(x0+x1)/2,0,0,1]),ends=[];if(x0>-1300)ends.push(new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x0,0,0,1]));if(x1<1300)ends.push(new Float32Array([-1,0,0,0,0,1,0,0,0,0,1,0,x1,0,0,1]));
  for(const p of pieces)load(p.o);
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);for(const i of [0,1])gl.enableVertexAttribArray(i);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
@@ -3448,15 +3538,15 @@ function Light(gl,canvas){
  gl.disableVertexAttribArray(2);u=use(prog.clothD);gl.uniformMatrix4fv(u.view,false,sun);for(const p of pieces)drawCloth(p.o,u,1);
  gl.enableVertexAttribArray(2);u=use(prog.hardD);gl.uniformMatrix4fv(u.view,false,sun);drawHard(solid.rail,u,bar);for(const M of ends)drawHard(solid.end,u,M);for(const p of pieces){drawHard(solid.wood,u,model(p.o.h));drawHard(collar(p.o.cut.m),u,model(p.o.h));for(const q of p.papers||[])drawHard(solid.paper,u,q.model)}}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,s.bw,s.bh);if(s.probe)gl.clearColor(0,0,0,1);else gl.clearColor(th.page[0],th.page[1],th.page[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enableVertexAttribArray(2);
- const eye=[cam.x,cam.y,FAR],common=u=>{gl.uniformMatrix4fv(u.view,false,view);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.key,K);gl.uniform3fv(u.sky,th.sky);gl.uniformMatrix4fv(u.sun,false,sun);if(hasShadow)bind(1,depthTex,u.shade);else gl.uniform1i(u.shade,1);gl.uniform1f(u.shadeK,.0024);gl.uniform1f(u.taps,hasShadow?(s.taps||12):0);gl.uniform1f(u.expo,th.expo)};
- u=use(prog.wall);common(u);bind(2,weave('vinco'),u.creases);for(const q in th.back)gl.uniform3fv(u[q],th.back[q]);gl.uniform3fv(u.page,th.page);gl.uniform4f(u.span,cam.x*.4+(th.at||0),0,0,0);gl.uniform3f(u.under,th.fade[0],th.fade[1],s.time||0);gl.uniform1f(u.dim,s.dim||1);drawHard(solid.wall,u,still);
- u=use(prog.hard);common(u);gl.uniform1f(u.metalK,1);gl.uniform3fv(u.base,th.brass);gl.uniform1f(u.dim,s.dim||1);drawHard(solid.rail,u,bar);for(const M of ends)drawHard(solid.end,u,M);
+ const eye=[cam.x,cam.y,FAR],common=u=>{gl.uniformMatrix4fv(u.view,false,view);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.key,K);gl.uniform3fv(u.keyTint,th.keyTint);gl.uniform3fv(u.sky,th.sky);gl.uniform3fv(u.ground,th.ground);if(u.fill)gl.uniform3fv(u.fill,th.fill);gl.uniform3fv(u.fillTint,th.fillTint);gl.uniformMatrix4fv(u.sun,false,sun);if(hasShadow)bind(1,depthTex,u.shade);else gl.uniform1i(u.shade,1);gl.uniform1f(u.shadeK,.0024);gl.uniform1f(u.taps,hasShadow?(s.taps||12):0);gl.uniform1f(u.expo,th.expo);gl.uniform3f(u.pool,1,th.far,0)};
+ u=use(prog.wall);common(u);bind(2,weave('vinco'),u.creases);gl.uniform3fv(u.base,th.wall);gl.uniform3fv(u.base2,th.page);gl.uniform4f(u.span,cam.x+(th.at||0),-120,330,400);gl.uniform3f(u.under,th.fade[0],th.fade[1],0);gl.uniform1f(u.dim,s.dim||1);drawHard(solid.wall,u,still);
+ u=use(prog.hard);common(u);bind(2,weave('madeira'),u.weave);gl.uniform1f(u.metalK,1);gl.uniform3fv(u.base,th.brass);gl.uniform1f(u.dim,s.dim||1);drawHard(solid.rail,u,bar);for(const M of ends)drawHard(solid.end,u,M);
  for(const p of pieces){gl.uniform1f(u.dim,p.dim);gl.uniform1f(u.metalK,1);gl.uniform3fv(u.base,th.brass);drawHard(solid.hook,u,model(p.o.h,0));gl.uniform1f(u.metalK,0);gl.uniform3fv(u.base,th.wood);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(0,deepBits*.7);drawHard(p.o.cut.m.name==='nylon'?solid.slim:solid.wood,u,model(p.o.h));gl.disable(gl.POLYGON_OFFSET_FILL)}
- const paint=(u,p)=>{const {look,o}=p,m=o.cut.m,a=LOOKS[m.name];bind(3,sheet(m,look.cut),u.sheet);bind(4,weave('vinco'),u.creases);gl.uniform3fv(u.base,look.base);gl.uniform3fv(u.accent,look.accent);gl.uniform1f(u.rib,a.rib);gl.uniform4f(u.mess,(look.mess*.85+.04)*a.crease,look.dust,0,0);gl.uniform1f(u.seedy,look.seed);gl.uniform1f(u.dim,p.dim)};
+ const paint=(u,p)=>{const {look,o}=p,m=o.cut.m,a=LOOKS[m.name];bind(2,weave(m.name),u.weave);bind(3,sheet(m,look.cut),u.sheet);bind(4,weave('vinco'),u.creases);gl.uniform3fv(u.base,look.base);gl.uniform3fv(u.accent,look.accent);gl.uniform3fv(u.yarn,look.yarn);gl.uniform3fv(u.metal,look.metal);gl.uniform4fv(u.fab,a.fab);gl.uniform4fv(u.fab2,a.fab2);gl.uniform4f(u.mess,(look.mess*.85+.04)*a.crease,look.dust,0,0);gl.uniform2fv(u.grain,a.grain);gl.uniform1f(u.seedy,look.seed);gl.uniform1f(u.dim,p.dim)};
  u=use(prog.paper);common(u);for(const p of pieces)for(const q of p.papers||[]){bind(2,ink(q.key,q.paint),u.ink);gl.uniform4fv(u.lip,q.lip||[0,0,0,-1]);gl.uniform1f(u.dim,p.dim);drawHard(solid.paper,u,q.model)}
  u=use(prog.collar);common(u);for(const p of pieces){paint(u,p);gl.uniform1f(u.part,p.look.neck?2:1);gl.uniform2f(u.unit,1,1);drawHard(collar(p.o.cut.m),u,model(p.o.h))}
  gl.disableVertexAttribArray(2);u=use(prog.cloth);common(u);for(const p of pieces){paint(u,p);gl.uniform1f(u.part,0);drawCloth(p.o,u,p.sub||s.sub||SUB)}
- if(s.bare){u=use(prog.hard);gl.enableVertexAttribArray(2);common(u);gl.uniform1f(u.dim,1);gl.uniform1f(u.metalK,1);gl.uniform3fv(u.base,th.brass);drawHard(solid.hook,u,model(s.bare,0));gl.uniform1f(u.metalK,0);gl.uniform3fv(u.base,th.wood);drawHard(solid.bare,u,model(s.bare));gl.disableVertexAttribArray(2)}
+ if(s.bare){u=use(prog.hard);gl.enableVertexAttribArray(2);common(u);bind(2,weave('madeira'),u.weave);gl.uniform1f(u.dim,1);gl.uniform1f(u.metalK,1);gl.uniform3fv(u.base,th.brass);drawHard(solid.hook,u,model(s.bare,0));gl.uniform1f(u.metalK,0);gl.uniform3fv(u.base,th.wood);drawHard(solid.bare,u,model(s.bare));gl.disableVertexAttribArray(2)}
  const m=s.motes||[];
  if(m.length){
  const d=new Float32Array(m.length*6);m.forEach((q,i)=>{const k=q.t/q.life;d.set([q.x,q.y,q.z,q.r*2,q.kind,Math.min(1,k*6)*(1-k)*(q.kind?.40:.55)],i*6)});
@@ -3477,10 +3567,10 @@ let RESTS=null;// caimento de repouso de cada molde, calculado antes
 const ramp=u=>{const a=Math.min(1,Math.abs(u));return a*a*(3-2*a)*Math.sign(u)};
 const spotOf=(u,part)=>u*closet.gap+ramp(u)*(SIDE+part*150),turnOf=u=>-TURN*Math.sqrt(GAP/closet.gap)*ramp(u);
 const cutFor=k=>{let c=CUTS_OF.get(k);if(!c)CUTS_OF.set(k,c=sew(MOULDS[k]));return c};
-// A roupa tem as duas cores da vela do projeto; o pano claro aceita menos tinta.
+// Cor de tecido de verdade: menos gritante que a tinta da tela, e cada pano aceita a tinta de um jeito.
 function dyeOf(skin,m){
  const [a,b]=SAILS[skin],base=lin(a),accent=lin(b),raw=[.70,.66,.57],k=LOOKS[m.name].wash;
- return {base:lerp3(base,raw,k),accent:lerp3(accent,raw,k*.6)};
+ return {base:lerp3(base,raw,k),accent:lerp3(accent,raw,k*.6),yarn:m.name==='jeans'?lin('#d99a4e'):lerp3(accent,[1,1,1],.1),metal:m.name==='jeans'?[.70,.40,.19]:m.name==='nylon'?[.66,.68,.70]:[.84,.80,.72]};
 }
 // f: decisões, tarefas, notas, dias parado. O pano conta o resto.
 const messOf=f=>f.t+f.q?Math.min(1,.34+.11*(f.t+f.q)):0,dustOf=d=>d>20?Math.min(1,.55+(d-20)/70):0;
@@ -3634,15 +3724,13 @@ function blow(dt){flutter(dt);const all=closet.motes;for(const m of all){m.t+=dt
 // Achar a posição do varão que põe a peça i em x. É assim que o cabide agarrado fica debaixo do dedo.
 function railFor(i,x){let a=-SEEN-3,b=SEEN+3;for(let k=0;k<26;k++){const u=(a+b)/2;spotOf(u,closet.part)<x?a=u:b=u}return i-(a+b)/2}
 
-// O céu é o da hora, e a luz também: de manhã entra por um lado, de tarde pelo outro.
+// A luz segue a hora: de manhã entra por um lado, de tarde pelo outro, e de noite quem acende é a lâmpada do armário.
 const rgbOf=c=>c.match(/\d+/g).slice(0,3).map(v=>Math.pow(v/255,2.2));
 function mood(hour,night,page){
  const p=tones(hour,night),sunny=hour>5.2&&hour<18.2,k=Math.min(1,Math.max(0,(hour-6)/12)),low=Math.pow(Math.abs(k-.5)*2,2),sun=rgbOf(p.sun),side=sunny?(k<.5?-1:1)*(.62+.24*low):-.66,sea={far:rgbOf(p.far),mid:rgbOf(p.mid),near:rgbOf(p.near),glint:rgbOf(p.glint)};for(const q in sea)sea[q]=sea[q].map(v=>Math.pow(v,1/2.2));
- const key=[side,sunny?.60-.22*low:.66,.56],flat=c=>c.match(/\d+/g).slice(0,3).map(v=>v/255),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
- // A cor vem da tela, chapada: sem lâmpada de estúdio, sem metal e sem madeira de verdade.
- return {key,sky:flat(p.low),expo:night?.88:1,page,at:sunny?mix(120,-120,k):110,
- back:{top:flat(p.sky),high:flat(p.high),low:flat(p.low),sunny:flat(p.sun),land:flat(p.land),far:flat(p.far),mid:flat(p.mid),near:flat(p.near)},
- brass:hex(night?'#d9b98a':'#23403f'),wood:hex(night?'#b98a5a':'#c98f57'),mote:hex(night?'#5f7472':'#c9c3ae'),sea};
+ const key=[side,sunny?.60-.22*low:.66,.56],bg=page;
+ if(night){const warm=sunny?lerp3([1,.86,.66],sun,.45*low):[1,.80,.54];return {key,keyTint:warm.map(v=>v*2.15),sky:[.13,.17,.19],ground:[.045,.055,.055],fill:[-side,.05,.5],fillTint:[.05,.09,.13],expo:.80,far:.16,wall:lerp3(lin('#1c4448'),rgbOf(p.low),.35),page:bg,brass:[.80,.52,.24],wood:lin('#a0683a'),mote:[.55,.47,.36],sea}}
+ const tint=sunny?lerp3([1,.95,.85],sun,.42*low):[1,.9,.74];return {key,keyTint:tint.map(v=>v*(sunny?2.15:1.75)),sky:sunny?[.44,.50,.53]:[.33,.37,.42],ground:[.21,.21,.19],fill:[-side,.1,.45],fillTint:[.12,.16,.19],expo:.80,far:.66,wall:lerp3(lin('#cfe5dd'),rgbOf(p.low),.45),page:bg,brass:[.86,.62,.32],wood:lin('#b57a48'),mote:[.78,.71,.58],sea};
 }
 // Reúne tudo o que a luz precisa saber deste quadro.
 const paperTag=n=>x=>{x.clearRect(0,0,128,256);x.scale(1,1.5);x.fillStyle='#f7efdc';x.beginPath();x.moveTo(34,3);x.lineTo(94,3);x.lineTo(125,38);x.lineTo(125,167);x.lineTo(3,167);x.lineTo(3,38);x.fill();x.fillStyle='rgba(120,90,50,.16)';for(let i=0;i<150;i++)x.fillRect((i*61)%128,(i*97)%170,1.4,1.4);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(64,24,8.5,0,7);x.fill();x.globalCompositeOperation='source-over';x.strokeStyle='#b0793c';x.lineWidth=4.5;x.beginPath();x.arc(64,24,11,0,7);x.stroke();x.fillStyle='#0c2a2b';x.font='700 '+(n>9?70:86)+'px Gabarito,Roboto,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n>99?'99':String(n),64,108)};
@@ -3654,7 +3742,7 @@ function sceneOf(th,bw,bh){
  const c=closet,pieces=c.list.filter(e=>e.live).map(e=>{
  const papers=[],far=Math.abs(e.u);if(e.f.t)papers.push({key:'t'+Math.min(100,e.f.t),paint:paperTag(e.f.t),model:tagModel(e)});
  if(e.note.out>1&&(e.f.q||e.note.pull!==null))papers.push({key:'note',paint:paperNote,model:noteModel(e),lip:e.note.out<NOTE.h?e.note.lip:null});
- return {o:e.o,look:e.look,papers,dim:mix(1,.90,Math.min(1,far))*(e===c.open?1:1-.45*c.part),sub:far>.8&&c.quality>0?2:3};
+ return {o:e.o,look:e.look,papers,dim:mix(1,.80,Math.min(1,far))*(e===c.open?1:1-.45*c.part),sub:far>.8&&c.quality>0?2:3};
  });
  if(pieces.length)for(const d of c.drops)pieces[0].papers.push({key:d.key,paint:paperTag(d.n),model:dropModel(d)});
  th.fade=c.fade||[-430,-330];
