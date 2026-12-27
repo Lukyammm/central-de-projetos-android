@@ -402,8 +402,22 @@ button:not(.flat)::after,.plus .face::after,.seg::after,#tabs::after{z-index:2;p
 @media(min-width:700px){
 #nav{left:50%;right:auto;width:460px;margin-left:-230px}
 .grid{grid-template-columns:repeat(3,1fr)}
+#sheet .grid{grid-template-columns:1fr 1fr}
 }
-@media(min-width:820px){.band,.under,.crown,.sky,.page .dock,.results{padding-left:calc(50% - 390px)!important;padding-right:calc(50% - 390px)!important}}
+@media(min-width:820px){.band,.under,.crown,.sky,.page .dock,.results{padding-left:calc(50% - var(--half,390px))!important;padding-right:calc(50% - var(--half,390px))!important}}
+/* Computador: a página abre até 1080, as listas correm em duas colunas e o botão de baixo sobe para junto do texto. */
+@media(min-width:1140px){
+:root{--half:540px}
+.over.narrow{--half:390px}
+.grid{grid-template-columns:repeat(4,1fr);gap:34px 22px}
+.flow,.results,.under.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:44px;align-content:start}
+.flow>*,.results>*,.under.two>*{grid-column:1/-1}
+.flow>.row,.results>.row,.under.two>.row{grid-column:auto;margin:0;padding:0}.flow>.row.z,.results>.row.z,.under.two>.row.z{box-shadow:inset 0 -1px 0 var(--line)}
+.reel .tile{width:252px}
+.over main{flex:0 1 auto}
+.buoy{max-width:780px}
+.band>.seg,.under>.seg{max-width:560px}
+}
 /* Na busca o teclado ocupa meia tela: a barra de baixo dá lugar aos resultados. */
 .seeking #nav{display:none}
 .results{padding:calc(76px + var(--top,0px)) 20px calc(24px + var(--bottom,0px))}
@@ -422,11 +436,23 @@ button:not(.flat)::after,.plus .face::after,.seg::after,#tabs::after{z-index:2;p
 .bar{min-height:calc(56px + var(--top,0px));padding-top:calc(6px + var(--top,0px));padding-bottom:6px}.bar .round,.bar .cta{height:42px}
 .sky{padding-top:calc(64px + var(--top,0px))}.sky p{margin-top:4px}
 .sky.low{padding-top:calc(60px + var(--top,0px))}.sky.low p{margin-top:2px}
-.crown.big{height:calc(196px + var(--top,0px))}.crown.calmer{height:calc(158px + var(--top,0px))}
+.crown.big{height:calc(150px + var(--top,0px))}.crown.calmer{height:calc(128px + var(--top,0px))}
 .stage{display:none}.buoy{padding-top:12px;padding-bottom:14px}.buoy .q{padding:5px 0 12px}.single .sky:not(.low) p{display:none}
-#nav{height:56px}.plus,.plus .face{width:56px;height:56px}#tabs button svg,#tabs .lit svg{height:18px}
+/* Deitado sobra largura e falta altura: a barra sobe para a linha do topo e só o botão de anotar fica embaixo. */
+#nav{z-index:5;top:0;right:0;bottom:0;left:0;width:auto;height:auto;margin:0;pointer-events:none;touch-action:auto}
+#tabs{position:absolute;left:92px;top:calc(6px + var(--top,0px));width:200px;height:44px;padding:3px;border-radius:22px;pointer-events:auto;touch-action:none;box-shadow:none}
+#tabs button,#tabs .lit span{font-size:0;border-radius:19px}#tabs button svg,#tabs .lit svg{width:21px;height:21px;margin:0}
+.plus{position:absolute;right:16px;bottom:calc(12px + var(--bottom,0px));margin:0;pointer-events:auto}.plus,.plus .face{width:52px;height:52px}
+.tail{padding-bottom:calc(76px + var(--bottom,0px))}
+.sky.low h1,.sky.low p{display:inline-block;max-width:none!important;margin:0 14px 0 0}
+.crown{padding-top:calc(60px + var(--top,0px));padding-bottom:40px}.crown .edge{height:32px}
+.sky .seg{top:calc(58px + var(--top,0px))}
+.dock{padding-top:8px;padding-bottom:calc(8px + var(--bottom,0px))}.dock .do{min-height:44px}
+.paper textarea{min-height:64px}.opt.half{min-height:84px}
 .over{display:block;overflow-y:auto}.over main{overflow:visible}.over .dock{position:-webkit-sticky;position:sticky;bottom:0}
 }
+/* Tela estreita demais para quatro nomes: ficam os desenhos, e o leitor de tela continua lendo os nomes. */
+@media(max-width:339px){#nav,.plus,.plus .face{height:52px}.plus,.plus .face{width:52px}#tabs button,#tabs .lit span{font-size:0}#tabs button svg,#tabs .lit svg{width:25px;height:25px;margin:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}button:active{outline:1px solid var(--ember)}}
 /* Guarda-roupa: a outra vista da parte Projetos. O armário é desenhado atrás, os nomes são texto do aplicativo. */
 #closet{position:absolute;z-index:0;top:0;left:0;width:100%;height:100%;opacity:0;visibility:hidden;transition:opacity .26s,visibility 0s .26s;touch-action:none}
@@ -461,8 +487,9 @@ button:not(.flat)::after,.plus .face::after,.seg::after,#tabs::after{z-index:2;p
 .tell.bare .do{display:inline-flex}
 /* Celular deitado: o título sai, e nome e situação dividem uma linha só. */
 .flat1 .sky h1,.flat1 .sky p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.flat1 .sky .seg{top:calc(6px + var(--top,0px));right:auto;left:96px}
-.flat1 .tell{display:flex;align-items:center;justify-content:center}.flat1 .tell .big{margin:0 6px 0 0;font-size:calc(23px*var(--n,1))}.flat1 .tell.bare p{margin:0 16px 0 0;font-size:19px}
+.flat1 .sky{height:100%}.flat1 .sky .seg{top:auto;bottom:calc(10px + var(--bottom,0px));right:auto;left:14px}
+.flat1 .tell{padding:0 126px;display:flex;align-items:center;justify-content:center}.flat1 .tell .big{margin:0 6px 0 0;font-size:calc(23px*var(--n,1))}.flat1 .tell.bare p{margin:0 16px 0 0;font-size:19px}
+@media(max-height:430px){.flat1 .tell:not(.bare){display:block}.flat1 .tell .big{margin:0 auto;min-height:32px;line-height:1.2}.flat1 .tell .big span{-webkit-line-clamp:1}.flat1 .tell .so{flex-wrap:nowrap;white-space:nowrap}.flat1 .tell .ask{flex:none}.flat1 .tell .so>span{min-width:0;overflow:hidden;text-overflow:ellipsis}}
 /* Projeto aberto a partir do varão: a roupa fica no alto e a folha passa por cima dela. */
 .worn-under #deck,.worn-under #bar,.worn-under #nav{opacity:0;pointer-events:none;transition:opacity .18s}
 #home #deck,#home #bar,#home #nav{transition:opacity .22s}
@@ -496,6 +523,49 @@ button:not(.flat)::after,.plus .face::after,.seg::after,#tabs::after{z-index:2;p
 /* Em tela muito estreita o título encolhe para o seletor caber ao lado. */
 @media(max-width:359px){.sky.duo h1{font-size:calc(.74*var(--head,46px))}.sky .seg{width:92px;right:calc(11.5% + 12px)}.sky.duo h1,.sky.duo p{max-width:calc(100% - 11.5% - 110px)}}
 .large .tell .row .t{-webkit-line-clamp:2}.large .slip .reply{flex-wrap:wrap}
+/* Joga aqui: o que foi escrito em cima, o que a Central entendeu embaixo. */
+.paper.cast{background:var(--card);box-shadow:none;border-radius:26px 26px 26px 10px}
+.paper.cast textarea{min-height:84px;font-size:24px;line-height:1.24}
+.lone{margin-top:6px;font-size:16px;line-height:1.45}
+.fish{position:relative;padding:16px 0 15px 18px}
+.fish::before{content:"";position:absolute;left:0;top:19px;bottom:18px;width:4px;border-radius:2px;background:var(--a)}
+.fish+.fish{border-top:1px solid var(--line)}
+.fish .t{font-size:18.5px;line-height:1.3;font-weight:500}
+.fish .say{margin-top:3px;font-size:14.5px;color:var(--hint)}
+.fish h3{margin:12px 0 10px;font-family:var(--show);font-size:21px;font-weight:600;line-height:1.15}
+.tags,.answers{display:flex;flex-wrap:wrap;margin:10px -8px -8px 0}
+.tag{min-height:44px;max-width:100%;margin:0 8px 8px 0;padding:0 14px 0 11px;border-radius:15px;background:var(--card2);font-size:15px}
+.tag svg{width:18px;height:18px;margin-right:7px;color:var(--hint)}
+.tag .d{width:12px;height:15px}
+.tag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.on{color:var(--ember);font-weight:600}.tag.on svg{color:inherit}
+.answers .do{margin:0 8px 8px 0;min-height:46px;padding:0 16px}
+.answers .do .d{margin-right:8px;width:13px;height:16px}
+.crown h1.big{font-size:42px}
+.pickday{height:58px;margin-top:14px!important}.pickday span{flex:1}.pickday input{flex:none;width:auto;font-size:16px;color:var(--ink)}
+/* Por onde começar: três coisas e o porquê de cada uma. */
+.lead{min-height:78px}
+.lead .t{font-family:var(--show);font-size:21px;font-weight:600;line-height:1.18}
+.lead small{margin-top:5px;font-size:14.5px}
+.lead .round{align-self:center;margin-left:10px;border-radius:16px}
+.lead .round svg{width:20px;height:20px}
+.row time{font-weight:500}
+.band>.ease{margin-top:10px;color:var(--text)}
+/* Um relance da troca com o PC. */
+.pulse{position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--tick);box-shadow:0 0 0 2.5px var(--bg)}
+.pulse.bad{background:var(--sun)}
+.health{display:flex;align-items:flex-start;padding:2px 0 18px}
+.health>i{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin-right:15px;border-radius:17px;background:var(--btn);color:var(--on-btn)}
+.health.wait>i{background:var(--card2);color:var(--ink)}.health.bad>i{background:var(--sun);color:var(--on-sun)}
+.health h2{font-size:25px;line-height:1.12}
+.health p{margin-top:5px;color:var(--text)}
+.turns{counter-reset:n;margin:2px 0 18px;padding:0;list-style:none}
+.turns li{position:relative;padding:11px 0 11px 40px;font-size:16.5px;line-height:1.4;color:var(--text);counter-increment:n}
+.turns li::before{content:counter(n);position:absolute;left:0;top:11px;width:26px;font-family:var(--show);font-size:22px;font-weight:700;line-height:1.05;color:var(--ember)}
+.plainlink{display:inline;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.turns b{color:var(--ink);font-weight:600}
+/* Com letra grande, o título quebra em vez de sumir. */
+.sec:not(.sm)>span{white-space:normal}.resume span{white-space:normal}
 </style>
 </head>
 <body>
@@ -609,6 +679,379 @@ addEventListener('DOMContentLoaded',()=>{
 </script>
 <script>
 'use strict';
+/* organiza:início */
+// Organiza o que a pessoa joga do jeito que vier: separa em itens e reconhece projeto, prazo, tipo e urgência.
+// Tudo por regra e por contagem de palavras, no aparelho. O mesmo código existe em src/Organiza.cs: se mudar um, mude o
+// outro. tests/organiza confere os dois com as mesmas frases.
+const Organiza=(()=>{
+const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const set=s=>new Set(s.trim().split(/\s+/));
+// Abreviação de mensagem. Só serve para reconhecer: o texto da pessoa não muda.
+const SHORT={hj:'hoje',amn:'amanha',amnh:'amanha',amanh:'amanha',dps:'depois',q:'que',pq:'porque',vc:'voce',msg:'mensagem',ta:'esta',to:'estou',tbm:'tambem',tb:'tambem',qnd:'quando',qdo:'quando',fds:'fim de semana',ctg:'contigo',blz:'beleza',obg:'obrigado',nao:'nao',n:'nao',p:'para',pra:'para',pro:'para',pras:'para',pros:'para',seg:'segunda',ter:'terca',qua:'quarta',qui:'quinta',sex:'sexta',sab:'sabado',dom:'domingo'};
+const STOP=set('a o as os um uma uns umas de do da dos das em no na nos nas num numa ao aos para por pelo pela com sem e ou que se mais menos muito ja so ate esta estou foi ser ter tem tenho quero preciso queria voce eu ele ela eles isso isto esse essa este aquele aquela meu minha seu sua dele dela la aqui ai hoje amanha ontem depois antes agora ainda logo dia semana mes ano hora horas manha tarde noite segunda terca quarta quinta sexta sabado domingo feira fim proxima proximo vem quando der urgente pressa prioridade favor mano cara tipo coisa novo nova novos novas todo toda tudo nao sim bem bom boa projeto projetos site app loja casa pergunta ideia anotar lembrar nota mandar fazer ver ir deixar colocar sobre entre como qual quais porque tambem');
+// Verbos que abrem uma tarefa. Quase todo infinitivo serve; estes são os que não terminam como infinitivo ou enganam.
+const NOTVERB=set('lugar bar mar ar par celular particular similar familiar popular escolar polegar qualquer sequer mulher colher valor cor motor setor autor favor calor sabor amor maior menor melhor pior flor dor senhor professor vendedor fornecedor computador contador comprador leitor editor consultor doutor diretor gestor pedreiro acucar exemplar militar solar pilar hangar radar bazar altar luar jantar por poder ter ser haver servidor carregador roteador monitor tenor rumor vapor tumor humor interior exterior superior inferior anterior posterior super hiper poster zper dolar regular circular titular hambúrguer hamburguer roupar cadastrador tambor vetor');
+const isVerb=w=>w.length>2&&/(ar|er|ir|por)$/.test(w)&&!NOTVERB.has(w)||/^(?:\w+(?:a|e|i)r)-(?:lo|la|los|las|me|se|lhe)$/.test(w);
+const COMMAND=set('manda liga compra paga arruma troca faz leva pega marca envia sobe tira coloca bota testa revisa confere responde avisa cobra lembra ajusta corrige termina fecha cria sobe veja');
+const DAYS=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+const MONTHS=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const words=s=>flat(s).replace(/[^a-z0-9$%\-\s:\/]/g,' ').split(/\s+/).filter(Boolean);
+// Texto só com letras simples, abreviações abertas e posição de cada palavra no original.
+function read(text){
+ const out=[],re=/[\p{L}\p{N}]+(?:[-'][\p{L}\p{N}]+)*/gu;let m;
+ while(m=re.exec(text)){const w=flat(m[0]);const full=(Object.prototype.hasOwnProperty.call(SHORT,w)?SHORT[w]:w).split(' ');full.forEach(x=>out.push({w:x,a:m.index,b:m.index+m[0].length}))}
+ return out;
+}
+const many=(all,f)=>[].concat(...all.map(f));
+const day=(now,add)=>{const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()+add);return d};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const real=(y,m,d)=>{const x=new Date(y,m,d);return x.getMonth()===m&&x.getDate()===d?x:null};
+
+// Prazo. Devolve {day,time,spans,ref}: spans é o pedaço do texto que virou prazo.
+function when(text,now){
+ const base=mended(flatKeep(text)),spans=[];let found=null,time='',loose=false;
+ const hit=(re,make)=>{if(found)return;let m;re.lastIndex=0;while(m=re.exec(base)){if(refers(base,m.index,m[0]))continue;const d=make(m);if(d){found=d;spans.push([m.index,m.index+m[0].length]);return}}};
+ const today=day(now,0),wd=today.getDay(),lead='(?:(?:ate|para|pra|pro|p|em|no|na|nesta|nessa|neste|nesse|esta|essa|ja|ainda|agora|a partir de|a partir da|a partir do|antes de|antes da|antes do) )*(?:o |a )?';
+ const next=(k,more)=>{let add=(k-wd+7)%7;if(!add)add=7;if(more&&add<7-(wd+6)%7)add+=7;return day(now,add)};
+ hit(new RegExp('\\b'+lead+'depois de amanha\\b|\\bdps de (?:amanha|amnh?)\\b','g'),()=>day(now,2));
+ hit(new RegExp('\\b'+lead+'(?:amanha|amnh?|amanh)\\b(?: cedo| de manha| de tarde| a tarde| de noite| a noite)?','g'),()=>day(now,1));
+ hit(new RegExp('\\b'+lead+'(?:hoje|hj)\\b(?: ainda| mesmo| cedo| de tarde| a tarde| de noite| a noite)?|\\b(?:ainda|agora) (?:hoje|hj)\\b','g'),()=>today);
+ hit(/\b(?:daqui a|daqui|em|dentro de) (\d{1,2}|um|uma|dois|duas|tres|quatro|cinco|seis|sete|dez|quinze) (dia|semana|mes|mese)s?\b/g,m=>{const n={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,dez:10,quinze:15}[m[1]]||+m[1];if(m[2][0]==='m'){const d=day(now,0);d.setMonth(d.getMonth()+n);return d}return day(now,m[2]==='dia'?n:n*7)});
+ hit(new RegExp('\\b'+lead+'(?:dia )?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?\\b','g'),m=>{let y=m[3]?+m[3]+(m[3].length<3?2000:0):today.getFullYear(),d=real(y,m[2]-1,+m[1]);if(d&&!m[3]&&d<day(now,-45))d=real(y+1,m[2]-1,+m[1]);return d});
+ hit(new RegExp('\\b'+lead+'(?:dia )?(\\d{1,2}|primeiro|1o)(?: de | )('+MONTHS.join('|')+'|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\\b(?: de (\\d{4}))?','g'),m=>{const mo=MONTHS.findIndex(x=>x.slice(0,3)===m[2].slice(0,3)),n=+m[1]||1;let y=+m[3]||today.getFullYear(),d=real(y,mo,n);if(d&&!m[3]&&d<day(now,-45))d=real(y+1,mo,n);return d});
+ hit(new RegExp('\\b(?:em|ate|no mes de|vence em) ('+MONTHS.join('|')+')\\b(?! (?:passado|de \\d))','g'),m=>{const mo=MONTHS.indexOf(m[1]);return new Date(today.getFullYear()+(mo<today.getMonth()?1:0),mo,mo===today.getMonth()?today.getDate():1)});
+ hit(new RegExp('\\b'+lead+'dia (\\d{1,2}|primeiro)\\b(?:(?: do| desse| deste)? mes que vem)?','g'),m=>{const n=+m[1]||1,skip=/mes que vem/.test(m[0])||n<today.getDate()?1:0;for(let i=skip;i<4;i++){const d=real(today.getFullYear(),today.getMonth()+i,n)||null;const x=new Date(today.getFullYear(),today.getMonth()+i,1);const e=real(x.getFullYear(),x.getMonth(),n);if(e)return e}return null});
+ const names='(domingo|segunda|terca|quarta|quinta|sexta|sabado|seg|ter|qua|qui|sex|sab|dom)(?:[- ]feira)?';
+ hit(new RegExp('\\b'+lead+'(?:proxim[ao] |prox )?'+names+'\\b(?: que vem| da semana que vem| da outra semana)?(?: cedo| de manha| de tarde| a tarde| de noite| a noite)?','g'),m=>{const k=DAYS.findIndex(x=>x.slice(0,3)===m[1].slice(0,3));if(k<0||m[1]==='ter'||m[1]==='sex'&&/\bsex shop/.test(base))return null;if(m[1]==='segunda'&&/^segunda (?:versao|parte|opcao|vez|etapa|fase|tela|pagina|via)/.test(base.slice(m.index+m[0].length-7)))return null;if(/^(?:segunda|terca|quarta|quinta|sexta)$/.test(m[1])&&/^ (?:versao|parte|opcao|vez|etapa|fase|tela|pagina|via|foto|serie)\b/.test(base.slice(m.index+m[0].length)))return null;return next(k,/que vem|da outra semana/.test(m[0]))});
+ hit(new RegExp('\\b'+lead+'(?:proximo )?(?:fim|final) de semana(?: que vem)?\\b|\\b(?:n[eo]ss?e |no |proximo )?fds\\b','g'),()=>{const d=next(6);return wd===6||wd===0?today:d});
+ hit(new RegExp('\\b'+lead+'(?:proxima semana|semana que vem|outra semana)\\b','g'),()=>next(1));
+ hit(/\b(?:ate o fim da|ainda|durante a)? ?(?:esta|essa|nesta|nessa) semana\b|\b(?:ate o )?(?:fim|final) d[ae](?:sta|ssa)? semana\b/g,()=>{const d=next(5);return wd===5||wd===6||wd===0?today:d});
+ hit(new RegExp('\\b'+lead+'(?:fim|final) do mes(?: que vem)?\\b','g'),m=>new Date(today.getFullYear(),today.getMonth()+(/vem/.test(m[0])?2:1),0));
+ hit(new RegExp('\\b'+lead+'(?:proximo mes|mes que vem|comeco do mes|inicio do mes)\\b','g'),()=>new Date(today.getFullYear(),today.getMonth()+1,1));
+ hit(new RegExp('\\b(?:ate|antes do|para o|no) (natal|ano novo|reveillon)\\b','g'),m=>{const n=m[1]==='natal';let d=real(today.getFullYear(),11,n?25:31);return d<today?real(today.getFullYear()+1,11,n?25:31):d});
+ // Hora só vale como hora com "h", dois-pontos ou "às".
+ const clock=/\b(?:(?:ate|antes d)?as |a partir das |antes das |ate as )(\d{1,2})(?:(?:h|:| e )(\d{2})?)?\b(?! (?:pessoas|itens|fotos|dias|vezes))|\b(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?:rs?|min)?\b|\b(?:ao |ate |antes do )?(meio[- ]dia)\b/g;let m;
+ while(m=clock.exec(base)){const h=m[6]?12:+(m[1]!==undefined?m[1]:m[3]),k=+(m[2]||m[4]||m[5]||0);if(h>23||k>59)continue;if(/\b(?:de|por|durante|em|cada|faz|ha)\s$/.test(base.slice(Math.max(0,m.index-9),m.index))&&m[1]===undefined&&!m[6])continue;let e=h;if(h<8&&h>0&&/\b(?:da|de) (?:tarde|noite)\b/.test(base))e=h+12;time=String(e).padStart(2,'0')+':'+String(k).padStart(2,'0');const gone=e*60+k<=now.getHours()*60+now.getMinutes();spans.push([m.index,m.index+m[0].length]);if(!found){found=gone?day(now,1):today;loose=true}break}
+ if(!found){const x=/\b(?:depois do almoco|antes do almoco|a tarde|de tardinha|agora de tarde|agora a tarde|agora a noite|mais tarde|agora mesmo|agora)\b/.exec(base);if(x&&!/\bpor agora\b|\bagora (?:que|nao|ele|ela|o|a|os|as|ta|esta|so|tem|vou)\b/.test(base)){found=today;spans.push([x.index,x.index+x[0].length])}}
+ return found?{day:iso(found),time,spans,loose,twin:/ que vem/.test(spans.length?base.slice(spans[0][0],spans[0][1]):'')&&DAYS.some(x=>base.slice(spans[0][0],spans[0][1]).includes(x))?iso(day(found,-7)):''}:null;
+}
+// "pra quimta": dia da semana com uma letra trocada, só depois de quem anuncia prazo.
+const mended=s=>s.replace(/\b(ate|para|pra|pro|na|no) ([a-z]{5,7})\b/g,(all,a,w)=>{const d=DAYS.find(x=>x.length===w.length&&x!==w&&[...x].filter((c,i)=>c!==w[i]).length===1);return d&&!['sextas','quanta','quente','quarto','quanto','sexto','quinto','testa','cesta','festa','pesta','gesta'].includes(w)?a+' '+d:all});
+// Mesmo comprimento do original, para as posições baterem.
+const flatKeep=s=>[...s].map(c=>{const f=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return f.length===c.length?f:c.length===1?f[0]||c:c}).join('');
+// "o relatório de sexta", "reunião de ontem": o dia diz qual é a coisa, não quando fazer.
+function refers(base,at,hit){
+ if(/^(?:ate|para|pra|pro|antes)\b/.test(hit))return false;
+ const before=base.slice(0,at);
+ if(/\b(?:antes|ate|depois) d[aeo] [a-z ]{3,30} d[aeo]\s$/.test(before))return false;
+ if(!/\b(?:de|da|do|desde|foi)\s$/.test(before))return false;
+ return !/\b(?:antes|depois|a partir|fim|final) (?:de|da|do)\s$/.test(before);
+}
+
+const HIGH=/\burgent\w*\b|\bpr[ao]? ontem\b|\bpara ontem\b|\bnao pode (?:esperar|atrasar|passar)\b|\bsem falta\b|\bprioridade\b|\bprioritari\w+|\bo quanto antes\b|\bquanto antes\b|\bo mais rapido possivel\b|\basap\b|\bcorrendo\b|\bimportantissim\w+|!!+|\bver isso agora\b|\bagora mesmo\b|\bcritico\b|\bemergencia\b/;
+const LOW=/\bsem pressa\b|\bquando (?:der|puder|sobrar|tiver tempo)\b|\bqnd der\b|\bqdo der\b|\bum dia\b|\btalvez\b|\bqualquer hora\b|\bse (?:der|sobrar) tempo\b|\bnao e urgente\b|\bnao tem pressa\b|\bmais pra frente\b|\bbaixa prioridade\b/;
+const urgency=t=>{const f=flat(t);return LOW.test(f)?-1:HIGH.test(f)&&!/\b(?:nao e|sem) (?:urgente|prioridade)\b/.test(f)?1:0};
+// O que está quebrado pede ação, mesmo sem verbo de tarefa.
+const BROKEN=/\b(?:travando|travou|trava|quebrad\w+|quebrou|parou de|nao (?:funciona|abre|carrega|salva|aparece|esta funcionando|esta abrindo|ta funcionando)|caiu|caindo|fora do ar|com erro|dando erro|bugad\w+|bug|sumindo|sumiu|some|errad[oa]s?|vence|vencendo|atrasad\w+|faltando)\b/;
+
+function kindOf(text,line){
+ const f=flat(line||text).trim(),w=read(text).map(x=>x.w),q=/\?\s*$/.test(text.trim());
+ if(/^(?:pergunt\w+|perguntar)\b(?: \w+){0,3} (?:ia|claude|gpt|chatgpt|gemini|assistente)\b|^(?:para|pra|pro) (?:a )?ia\b|^pede? (?:para|pra) (?:a )?ia\b|\bperguntar? (?:para|pra|pro|a|ao) (?:a )?(?:ia|claude|chatgpt|gpt|gemini)\b|^ia[,:]/.test(f))return ['prompt',3];
+ if(/^(?:decidi|decidimos|ficou decidido|ta decidido|esta decidido|resolvi que|definimos|definido|fechado:|bati o martelo)\b/.test(f)||/\b(?:decidido|ta decidido|bati o martelo)[.!]?$/.test(f))return ['decided',3];
+ if(/^(?:nota|anotar|anota|anotacao|lembrete|obs|observacao|ideia|pensei em|acho (?:que|melhor|bom)|pensei que|e se|seria (?:legal|bom|massa|otimo)|detalhe)\b/.test(f)&&!/^(?:anotar|anota) (?:o|a|os|as) /.test(f))return ['note',3];
+ const at=w.findIndex(x=>!FILL.has(x)),v=at<0?'':w[at];
+ if(/^(?:lembrar|lembra|lembre|nao esquecer|nao esquece|nao esqueca)\b/.test(f)){const r=w.slice(w.findIndex(x=>/^(?:lembr|esquec)/.test(x))+1).filter(x=>!FILL.has(x));return isVerb(r[0]||'')||/\bde mim\b/.test(f)&&r.some(isVerb)?['task',3]:['note',2]}
+ if(/\bontem\b/.test(f)&&!isVerb(v)&&!/(?:para|pra|pro) ontem/.test(f))return ['note',2];
+ if(/^nunca mais\b/.test(f))return ['note',2];
+ if(PAST.test(f))return ['did',3];
+ if(/\b(?:tem|tenho|temos|tinha) que (?!ver com)/.test(w.join(' ')))return ['task',2];
+ if(q)return /^(?:ja|sera que|qual|quais|como|por que|porque|quanto|quantos|o que|que|quem|onde|quando|da para|vale a pena|posso|tem como|e possivel|existe)\b/.test(w.join(' '))?['prompt',2]:['note',1];
+ if(isVerb(v)||COMMAND.has(v)&&at<2)return ['task',3];
+ if(/^(?:nao|nunca) /.test(f)&&isVerb(w[1]||''))return ['task',2];
+ if(/\b(?:tenho|temos|tem|preciso|precisa|precisamos|falta|faltou|quero|devo|bora|vou|vamos|tinha)\b(?: (?:que|de|ainda|so|urgente))*(?= )/.test(f)&&w.some(isVerb)&&!/^(?:ele|ela|eles|elas|o cliente|a cliente)\b/.test(f))return ['task',2];
+ if(/\b(?:preciso|precisa|precisamos) (?:que|q|de)\b/.test(f))return ['task',2];
+ if(/\b(?:cliente|chefe|dona|dono|andre|ela|ele) (?:pediu|quer|mandou|cobrou|esta cobrando)\b/.test(f)&&!/\b(?:pediu|quer) (?:que )?(?:mais|menos|assim)\b|:/.test(f))return ['task',2];
+ if(NEWS.test(f)&&!w.some((x,i)=>i&&isVerb(x)&&/[,.;]/.test(f)))return ['note',2];
+ if(SAID.test(f))return ['note',2];
+ if(BROKEN.test(f))return ['task',2];
+ // Verbo depois da vírgula: "o som está baixo, aumentar".
+ if(/[,:]\s*(\S+)/.test(f)&&isVerb((/[,:]\s*([a-z\-]+)[^,:]*$/.exec(f)||[])[1]||''))return ['task',2];
+ if(EVENT.test(f)||/^(?:falta|faltam)\b/.test(f))return ['task',2];
+ // Verbo solto mais adiante: "depois do feriado conversar com o contador".
+ if(w.some((x,i)=>i&&isVerb(x)&&!GOVERN.has(w[i-1])&&!isVerb(w[i-1])))return ['task',1];
+ if(/(?:^|\s)é(?=\s|$)/i.test(text)||/\b(?:esta|estao|sao|foi|foram|era|ficou|ficaram|achou|acha|prefere|preferem|gostou|gosta|aceita|atende|disse|falou|falei|fechamos|fechei|combinei|combinamos|muda|fica|custa|custou|pode|tem|vai|acabei|terminei|conversei|mandou)\b/.test(w.join(' ')))return ['note',2];
+ return ['',0];
+}
+const GOVERN=set('para de a que sem vai vou vao pode posso podem quer quero querem se ao deve devia precisa preciso ate antes por nao comecar deixa deixar fazer ver pensando ia iria tenta mais da pra em com e ou');
+const FILL=set('mano cara ai entao e ja so eu ainda hoje amanha cedo depois agora urgente tambem por favor preciso precisamos tenho temos que quero queria vou vamos bora falta de nao esquecer lembrar para ate segunda terca quarta quinta sexta sabado domingo feira dia semana vem proxima proximo mes a o as os la tipo tarefa todo fim em daqui dias semanas dois duas tres quando der sem pressa talvez um tarde manha noite');
+// Aconteceu: é notícia, não tarefa. "Fiz o cupom" pode concluir a tarefa do cupom.
+const PAST=/^(?:ja |eu |hoje |ontem )*(?:(?<=\bja )(?!sei\b|vai\b|foi\b|ai\b)[a-z]{2,}i|fiz|terminei|acabei|conclui|finalizei|mandei|enviei|paguei|comprei|liguei|entreguei|resolvi|arrumei|troquei|testei|subi|publiquei|marquei|corrigi|fechei|atualizei|cadastrei|revisei|conferi)\b(?! (?:de falar|que))/;
+const NEWS=/\b(?:aprovou|gostou|adorou|amou|elogiou|recusou|confirmou|respondeu|chegou|deu certo|chegaram|tudo certo|ok$|tudo ok|resolvido|ficou pronto|ficou bom|ficou otimo)\b/;
+const SAID=/\b(?:disse|falou|avisou|ligou|comentou|contou|explicou)\b/;
+const EVENT=/\b(?:reuniao|consulta|dentista|medico|medica|exame|prova|aula|entrevista|aniversario|call|encontro|almoco|jantar|voo|viagem|treino de teste|vistoria|entrega|visita)\b/;
+
+// Separa em itens. Linha, marcador, ponto e vírgula e lista de verbos separam. Na dúvida, não separa.
+const MARK=/^\s*(?:[-*•▪◦→>✓☐]+|\[[ x]?\]|\d{1,2}[.)\-º]|[a-e]\))\s*(?=\S)/;
+function split(text){
+ const out=[];let head='';
+ // "ligar pro contador amanhã, vinhos: trocar o preço": o que vem antes dos dois-pontos abre outro assunto.
+ const lines=many(String(text).split(/\r?\n/),l=>{
+  const cut=/^([^:]+?),\s+((?!https?\b)[^\s:?!.,;]{2,20}(?: [^\s:?!.,;]{2,20})?):\s+([^\d\s].*)$/i.exec(l.trim());
+  return cut&&leads(cut[1])&&!leads(cut[2])&&leads(cut[3])?[cut[1],cut[2]+': '+cut[3]]:[l];
+ });
+ for(let n=0;n<lines.length;n++){
+  const line=lines[n].trim();if(!line){head='';continue}
+  const mark=MARK.test(line)&&!/^\d{1,2}[.\-]\d/.test(line),body=mark?line.replace(MARK,'').replace(/^\[[ x]?\]\s*/,''):line;
+  const only=/^(.{2,40}?)\s*:$/.exec(body)||!mark&&/^((?:para |pra )?(?:hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|semana que vem|esta semana|essa semana))$/.exec(flat(body))&&[0,body];
+  if(only||!mark&&body.length<41&&!leads(body)&&MARK.test((lines[n+1]||'').trim())&&!MARK.test(lines[n-1]||'')){head=only?only[1]:body;continue}
+  let own=head,rest=body;
+  // "Padaria: isto, aquilo". O que vem antes dos dois-pontos vale para tudo da linha.
+  const colon=/^([^:?!.,;]{2,32}):\s+(\S.*)$/.exec(body);
+  if(colon&&!/\d$/.test(colon[1])){own=(head?head+' ':'')+colon[1];rest=colon[2]}
+  const parts=chop(rest,mark||own!=='');
+  parts.forEach((p,i)=>out.push({next:i>0,text:p,head:own,label:colon&&!/\d$/.test(colon[1])?colon[1]:'',whole:parts.length===1?body:p,listed:mark||!!head}));
+ }
+ return out;
+}
+// O verbo tem o próprio assunto: "trocar a fonte" tem, "mandar pro cliente" depende do que veio antes.
+const owns=s=>{const w=read(s).map(x=>x.w),i=w.findIndex(isVerb),n=w.slice(i+1).filter(x=>x!=='tambem');return n.length>1&&!/^(?:para|a|ao|com|em|no|na|e|ele|ela|isso|tudo|de|depois|hoje|amanha)$/.test(n[0])||n.length>1&&/^(?:a|o)$/.test(n[0])};
+// "Amanhã ligar, comprar e falar": o dia que abre a lista vale para todos.
+const spread=all=>{const m=/^\s*((?:amanh[ãa]|amn|hoje|hj|depois de amanh[ãa]|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:[- ]feira)?(?: cedo| de manh[ãa]| de tarde| de noite)?),?\s/i.exec(all[0]);return m?all.map((x,i)=>i&&!when(x,new Date())?x+' '+m[1]:x):all};
+function spoken(p){
+ if(/[,;:.!?]/.test(p))return null;
+ const w=read(p),cut=[];
+ w.forEach((x,i)=>{if(!isVerb(x.w))return;if(!i||!cut.length&&w.slice(0,i).every(y=>FILL.has(y.w))){cut.push(0);return}const prev=w[i-1].w;if(/^(?:para|de|a|que|sem|vai|vou|vao|pode|posso|quer|quero|se|ao|deve|precisa|preciso|ate|antes|por|nao|comecar|deixa|deixar|fazer|ver)$/.test(prev)||isVerb(prev))return;cut.push(prev==='e'||prev==='depois'||prev==='tambem'?i-1:i)});
+ if(cut.length<3)return null;
+ return cut.map((c,k)=>{const a=k?w[c].a:0,b=k+1<cut.length?w[cut[k+1]].a:p.length;return p.slice(a,b).replace(/^(?:e|depois|também|tb|tbm)\s+/i,'').trim()});
+}
+const leads=s=>{const w=read(s).map(x=>x.w);const at=w.findIndex(x=>!FILL.has(x));return at>=0&&isVerb(w[at])};
+function chop(line,listed){
+ let parts=line.split(/\s*;\s*|\s+\/\/\s+/).filter(x=>/[\p{L}\p{N}]/u.test(x));
+ parts=many(parts,p=>p.split(/(?<=[.!?])\s+(?=[\p{L}\d])/u).reduce((a,s)=>{const last=a[a.length-1];if(last!==undefined&&!(leads(s)&&leads(last)))a[a.length-1]=last+' '+s;else a.push(s);return a},[]));
+ parts=many(parts,p=>p.split(/,?\s+(?:dps|depois)\s+(?=\S+(?:ar|er|ir)\b)(?!de\b)/i).reduce((a,s,i,all)=>{if(i&&!(leads(s)&&leads(all[i-1])))a[a.length-1]+=' depois '+s;else a.push(s);return a},[]));
+ return many(parts,p=>{
+  // Ditado sem vírgula: três ou mais verbos, cada um com o seu assunto, são três tarefas.
+  const run=spoken(p);if(run)return spread(run);
+  // "13/01 10h dentista 14/01 15h contador"
+  const dated=p.split(/\s+(?=(?:dia )?\d{1,2}\/\d{1,2}(?:\s+(?:às |as )?\d{1,2}(?:h|:)\d{0,2})?\s+[\p{L}])/iu);if(dated.length>1&&dated.every(x=>/^(?:dia )?\d{1,2}\/\d{1,2}\s/i.test(x)))return dated;
+  // "Terminar o ícone hoje e testar amanhã": cada parte tem o próprio dia.
+  const two=/^(.+?)\s+e\s+(\S.*)$/.exec(p);if(two&&leads(two[1])&&leads(two[2])&&!/,/.test(p)&&(when(two[1],new Date())&&when(two[2],new Date())||listed&&owns(two[1])&&owns(two[2])))return [two[1],two[2]];
+  const bits=p.split(/\s*,\s*/);if(bits.length<2)return [p];
+  // Uma vírgula só separa tarefas quando cada pedaço começa com verbo e são pelo menos três ("ligar, pagar e marcar").
+  const last=bits[bits.length-1],and=/^(?:e\s+)?(.+?)\s+e\s+(\S.*)$/.exec(last),all=and&&leads(and[1])&&leads(and[2])?[...bits.slice(0,-1),and[1],and[2]]:bits.map(b=>b.replace(/^e\s+/,''));
+  if(all.length===2&&all.every(leads)&&owns(all[0])&&owns(all[1]))return all;
+  return all.length>2&&all.every(leads)?spread(all):[p];
+ }).map(x=>x.trim()).filter(Boolean);
+}
+
+// Palavras que dizem de que projeto é. Plural, gênero e final de verbo contam como a mesma palavra.
+const stem=w=>{let s=w.replace(/(?:-(?:lo|la|los|las|me|se|lhe))$/,'');if(s.length>4)s=s.replace(/(?:oes|aes|aos|ao)$/,'a').replace(/(?:s)$/,'');if(s.length>4)s=s.replace(/(?:amento|imento|ando|endo|indo|ar|er|ir|ado|ada|ido|ida|a|e|o)$/,'');return s};
+const bag=t=>[...new Set(read(t).map(x=>x.w).filter(w=>w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w)).map(stem))];
+// O verbo diz o que fazer, não de que projeto é: "trocar" e "testar" servem para todos.
+const topics=t=>{const verbs=new Set(read(t).map(x=>x.w).filter(isVerb).map(stem));return bag(t).filter(w=>!verbs.has(w))};
+const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;let j=0;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1&&i>0};
+// Palavras que andam juntas. Só valem para projeto que já é do assunto, pelo nome ou por três palavras dele.
+const THEMES=[
+'padaria pao pães bolo croissant forno confeitaria cardapio encomenda vitrine prato cafe doce salgado balcao fornada',
+'mudanca caixa movel moveis transportadora caminhao embalar geladeira fogao estante chave aluguel endereco plastico papelao apartamento condominio vistoria',
+'treino serie exercicio musculo cronometro descanso repeticao peso corrida placar aluno',
+'vinho uva safra garrafa adega frete cupom rotulo degustacao fornecedor estoque',
+'loja venda pedido frete cupom estoque produto preco cliente pagamento carrinho entrega catalogo',
+'relatorio slide apresentacao alcance engajamento instagram tiktok facebook metrica planilha dado numero indicador clipping post seguidor campanha cliente bi dashboard',
+'portfolio curriculo print texto resumo linkedin apresentacao case',
+'site pagina rodape menu dominio hospedagem formulario banner layout link seo botao mapa',
+'app aplicativo tela botao icone notificacao apk celular play store versao atualizacao offline login bug android',
+'biblia versiculo salmo igreja culto oracao evangelho pregacao louvor',
+'barbearia barba cabelo corte barbeiro agenda cliente navalha',
+'musica cifra acorde letra violao teclado melodia partitura ensaio banda harmonia piano',
+'livro capitulo personagem romance historia editora leitor escrita enredo capa conto',
+'vaga emprego curriculo entrevista visto ingles linkedin recrutador passaporte salario',
+'hospital paciente prontuario leito medico enfermagem dieta prescricao plantao',
+'governo prefeitura secretaria clipping relatorio materia imprensa noticia',
+'viagem passagem hotel voo mala passaporte roteiro',
+'casa conserto pintura encanador eletricista jardim cozinha banheiro reforma obra',
+'faculdade tcc prova aula professor trabalho artigo monografia estudo curso',
+'armario sensor arduino placa senha gaveta tranca prototipo'
+].map(x=>new Set(x.split(' ').map(w=>stem(flat(w)))));
+// O que a Central já sabe: nomes dos projetos, palavras do que está em cada um e as correções da pessoa.
+function learn(projects,items,mind){
+ const names=projects.map(p=>({id:p.id,name:flat(p.name),all:bag(p.name),soft:read(p.name).map(x=>x.w).filter(w=>w.length>2&&!['dos','das','para','com','projeto'].includes(w)).map(stem)}));
+ const seen=new Map(),add=(w,id,n)=>{let m=seen.get(w);if(!m)seen.set(w,m=new Map());m.set(id,(m.get(id)||0)+n)};
+ for(const x of items)if(x.project&&x.project!=='pc')for(const w of topics(x.text))add(w,x.project,1);
+ const fixes=new Map();for(const [w,by] of Object.entries((mind||{}).words||{}))fixes.set(w,new Map(Object.entries(by)));
+ // Palavra do nome que só um projeto tem.
+ const softly=new Map();for(const n of names)for(const w of n.soft)softly.set(w,(softly.get(w)||0)+1);
+ // Assunto do projeto, pelo nome e pelo que já está nele: "Mudança" conhece caixa, móvel e transportadora.
+ const themes=new Map(),crowd=new Map();
+ for(const n of names){const own=new Set([...n.all,...n.soft]),mine=new Map();for(const x of items)if(x.project===n.id)for(const w of topics(x.text))mine.set(w,(mine.get(w)||0)+1);
+  const hit=THEMES.filter(t=>[...own].some(w=>t.has(w))||[...mine].filter(([w])=>t.has(w)).length>2);themes.set(n.id,hit);
+  const all=new Set();for(const t of hit)for(const w of t)all.add(w);for(const w of all)crowd.set(w,(crowd.get(w)||0)+1)}
+ return {names,seen,fixes,softly,themes,crowd,kinds:(mind||{}).kinds||{}};
+}
+function projectOf(text,know){
+ const score=new Map(),why=new Map(),give=(id,n,w)=>{score.set(id,(score.get(id)||0)+n);if(n>0&&(!why.has(id)||why.get(id)[1]<n))why.set(id,[w,n])};
+ const f=flat(text),mine=bag(text),said=new Set(topics(text)),every=read(text).map(x=>x.w).filter(w=>w.length>2).map(stem);
+ for(const n of know.names){
+  if(n.name.length>2&&(' '+f.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+n.name.replace(/[^a-z0-9]+/g,' ')+' '))give(n.id,6,n.name);
+  for(const w of n.all){const at=mine.findIndex(m=>near(m,w));if(at>=0)give(n.id,(at<2?9:6)/Math.max(1,know.names.filter(o=>o.all.includes(w)).length),w)}
+  // "app" e "site" sozinhos só ajudam quando um projeto só tem essa palavra no nome.
+  for(const w of n.soft)if(!n.all.includes(w)&&every.includes(w)&&know.softly.get(w)===1)give(n.id,3,w);
+ }
+ for(const w of mine){
+  const by=said.has(w)&&know.seen.get(w);
+  if(by){let total=0;by.forEach(v=>total+=v);by.forEach((v,id)=>{give(id,2.2*v/total*Math.min(1.4,.8+.2*v)/(by.size>2?2:1),w)})}
+  const fix=know.fixes.get(w);if(fix)fix.forEach((v,id)=>give(id,v*3,w));
+ }
+ // Comprar pão não é tarefa do site da padaria: compra e pagamento só vão para o projeto que a pessoa citou ou que já tem o assunto.
+ if(!/^(?:\w+ )?(?:comprar|pagar|buscar|pegar|levar)\b/.test(f))for(const [id,themes] of know.themes)for(const w of said)for(const t of themes)if(t.has(w))give(id,2/(know.crowd.get(w)||1),w);
+ const order=[...score].filter(x=>x[1]>0&&(x[0]==='pc'||know.names.some(n=>n.id===x[0]))).sort((a,b)=>b[1]-a[1]);
+ return {order,why};
+}
+
+// Tira do texto o que já virou prazo, urgência ou projeto, sem deixar frase torta. Na dúvida, fica como a pessoa escreveu.
+function tidy(text,spans){
+ let s=text;
+ for(const [a,b] of [...(spans||[])].sort((x,y)=>y[0]-x[0])){
+  const left=s.slice(0,a),right=s.slice(b);
+  if(!/\S/.test(left)||!/[\p{L}\p{N}]/u.test(right))s=left.replace(/[\s,;:\-–]+$/,'')+(/^\s*[.!?]/.test(right)?right.trim():right.replace(/^[\s,;:\-–]+/,' ').replace(/^\s+$/,''));
+ }
+ s=s.replace(/^\s*(?:mano|cara|ent[aã]o|ah|e a[ií]|bom|a[ií])[,\s]+(?=\S)/i,'').replace(/^\s*(?:urgente|prioridade|sem pressa|importante|quando der|qnd der)\s*!*\s*[:,\-]?\s+(?=\S)/i,'').replace(/[,\s]+(?:sem pressa|quando der|urgente|(?:é |e )?prioridade|sem falta)\s*[.!]*$/i,'').replace(/^\s*(?:(?:eu )?(?:tenho|preciso|temos|precisamos) (?:que |q |de )?|n[aã]o esque[cç]er (?:de |que )?|lembrar de )(?=\S+(?:ar|er|ir)\b)/i,'').replace(/\s*!!+\s*$/,'').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g,'').replace(/\s{2,}/g,' ');
+ if(!/[\p{L}\p{N}]{2}/u.test(s))s=text.trim();
+ return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+// Repetido: as mesmas palavras de peso, sem número, nome próprio ou "não" diferente.
+const digits=t=>(flat(t).match(/\d+/g)||[]).sort().join(' '),deny=t=>/\b(?:nao|nunca|sem|cancelar|desmarcar|tirar|remover)\b/.test(flat(t));
+function alike(a,b){
+ const x=bag(a),y=bag(b);if(!x.length||!y.length)return 0;
+ const both=x.filter(w=>y.some(v=>near(v,w))).length,all=x.length+y.length-both;
+ if(digits(a)!==digits(b)||deny(a)!==deny(b))return Math.min(.5,both/all);
+ return both/all;
+}
+
+// O que foi feito cabe dentro da tarefa: "fiz o cupom" e "criar o cupom de primeira compra".
+function alikeDone(said,task){const x=bag(said).filter(w=>!/^(?:fiz|termin|acab|conclu|finaliz|mand|envi|pagu|pag|compr|ligu|lig|entregu|resolv|arrum|troqu|troc|test|sub|publiqu|marqu|corrig|fech|atualiz|cadastr|revis|confer)/.test(w)),y=bag(task);if(!x.length||digits(said)&&digits(said)!==digits(task))return 0;return x.filter(w=>y.some(v=>near(v,w))).length/x.length}
+
+function organize(text,ctx){
+ const now=ctx.now?new Date(ctx.now):new Date(),know=ctx.know||learn(ctx.projects,ctx.items||[],ctx.mind),out=[],pieces=split(text);
+ let heard='';
+ pieces.forEach((it,i)=>{
+  const headWhen=it.head?when(it.head,now):null;
+  let own=when(it.text,now);
+  const due=own?{...own,day:own.loose&&headWhen?headWhen.day:own.day}:headWhen&&{...headWhen,spans:[]};
+  const hint=it.head?projectOf(it.head,know):{order:[],why:new Map()},mine=projectOf(it.text,know),total=new Map();
+  for(const [id,v] of mine.order)total.set(id,v);for(const [id,v] of hint.order)total.set(id,(total.get(id)||0)+v*1.6);
+  const order=[...total].sort((a,b)=>b[1]-a[1]);
+  let project='pc',sure=1,from='';
+  if(order.length&&order[0][1]>=1.5){
+   project=order[0][0];const second=order[1]?order[1][1]:0;sure=second?Math.min(1,(order[0][1]-second)/order[0][1]):Math.min(1,order[0][1]/2.5);
+   from=(mine.why.get(project)||hint.why.get(project)||[''])[0];
+  }else if(order.length)sure=.6;
+  if(it.next&&heard&&out.length&&(project==='pc'||order[0][1]<3))project=heard;
+  heard=order.length&&order[0][1]>=6?order[0][0]:it.next?heard:'';
+  let [kind,ks]=kindOf(it.text,it.whole);
+  if(it.label){const h=kindOf(it.label+' x',it.label);if(!ks||h[1]===3&&['note','prompt','decided'].includes(h[0]))if(h[1]===3&&h[0]!=='task')[kind,ks]=h}
+  const lead=(bag(it.text)[0]||''),taught=know.kinds[read(it.text).map(x=>x.w).find(w=>!FILL.has(w))||''];
+  if(taught&&ks<3){kind=taught;ks=3}
+  if(kind==='did'){const open=(ctx.items||[]).filter(o=>o.kind==='task'&&!o.done).map(o=>[o,alikeDone(it.text,o.text)+(project===o.project?.1:0)]).sort((a,b)=>b[1]-a[1]);if(open[0]&&open[0][1]>=.6&&(!open[1]||open[0][1]-open[1][1]>.15)){out.push({text:tidy(it.text,[]),raw:it.whole,kind:'did',project:open[0][0].project,due:'',time:'',urg:0,from:'',same:open[0][0].id,doubts:[]});return}kind='note'}
+  if(!kind){kind=due||it.listed||urgency(it.whole)?'task':read(it.text).length>9||read(it.text).length<2?'note':'task';ks=it.listed||due?2:1}
+  const clean=tidy(it.text,kind==='note'||kind==='decided'||kind==='prompt'?[]:due?due.spans:[]);
+  const urg=urgency(it.head+' '+it.whole),x={text:clean,raw:it.whole,kind,project,due:kind==='task'&&due?due.day:'',time:kind==='task'&&due?due.time:'',urg:kind==='task'?urg:0,from,doubts:[]};
+  if(kind==='task'&&due&&due.twin)x.doubts.push({ask:'when',options:[due.twin,due.day]});
+  if(kind==='task'&&own&&!own.time){const rest=[...it.text].map((c,i)=>own.spans.some(([a,b])=>i>=a&&i<b)?' ':c).join(''),other=when(rest,now);if(other&&other.day!==own.day)x.doubts.push({ask:'when',options:[own.day,other.day].sort()})}
+  // Um sinal fraco sozinho é palpite: o item entra no lugar mais provável e a pergunta fica guardada.
+  if(ctx.projects.length>1){
+   if(order.length>1&&project!=='pc'&&sure<.25&&order[1][1]>=1.5)x.doubts.push({ask:'project',options:order.slice(0,3).map(o=>o[0])});
+   else if(project!=='pc'&&project===(order[0]||[])[0]&&order[0][1]<2.6)x.doubts.push({ask:'project',options:[project,...order.slice(1,2).map(o=>o[0]),'pc']});
+  }
+  out.push(x);
+ });
+ // Itens de uma mesma lista, sem projeto reconhecido, seguem a lista quando ela toda é de um projeto só.
+ if(out.length>1&&pieces.every(p=>p.listed||pieces.length>2)){
+  const by=new Map();for(const x of out)if(x.project!=='pc')by.set(x.project,(by.get(x.project)||0)+1);
+  if(by.size===1){const [id,n]=[...by][0];if(n>=out.length/2)for(const x of out)if(x.project==='pc')x.project=id}
+ }
+ // Repetido na própria lista e com o que já existe.
+ const kept=[];
+ for(const x of out){
+  const twin=kept.find(k=>k.kind===x.kind&&k.project===x.project&&alike(k.text,x.text)>=.8);
+  if(twin){if(!twin.due&&x.due){twin.due=x.due;twin.time=x.time}twin.urg=twin.urg||x.urg;continue}
+  const old=(ctx.items||[]).filter(o=>o.kind===x.kind&&!o.done&&(o.project===x.project||x.project==='pc')).map(o=>[o,alike(o.text,x.text)]).sort((a,b)=>b[1]-a[1])[0];
+  if(old&&old[1]>=.8)x.same=old[0].id;else if(old&&old[1]>=.6&&x.kind==='task')x.doubts.push({ask:'same',id:old[0].id});
+  kept.push(x);
+ }
+ return kept;
+}
+
+// Uma correção basta: a palavra que só aparece aqui pesa mais do que a que aparece em todo lugar.
+function correct(mind,x,to,ctx){
+ const m={words:{...(mind&&mind.words)},kinds:{...(mind&&mind.kinds)}};
+ if(to.project!==undefined&&to.project!==x.project){
+  const know=learn(ctx.projects,ctx.items||[],mind),mine=bag(x.raw||x.text);
+  for(const w of mine){
+   const by=know.seen.get(w),spread=by?by.size:0,n=spread>2?.2:spread>1?.5:1;
+   const old={...(m.words[w]||{})};old[to.project]=Math.min(3,(old[to.project]||0)+n);if(x.project!=='pc')old[x.project]=Math.max(-3,(old[x.project]||0)-n);m.words[w]=old;
+  }
+ }
+ if(to.kind&&to.kind!==x.kind){const w=read(x.raw||x.text).map(y=>y.w).find(y=>!FILL.has(y));if(w)m.kinds[w]=to.kind}
+ return m;
+}
+// Por onde começar: poucas coisas, cada uma com o motivo. O que envelhece sai da frente em vez de virar cobrança.
+const DAY=864e5;
+const datum=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const gap=(s,now)=>Math.round((datum(s)-day(now,0))/DAY);
+// Tarefa que veio do PC não traz prazo à parte. Vale o que está escrito nela, desde que seja uma data e não "amanhã".
+function dueOf(x,now){
+ if(x.due)return {day:x.due,time:x.time||''};
+ if(!x.pc||!/\d/.test(x.text))return null;
+ const w=when(x.text,now);return w&&w.spans.some(([a,b])=>/\d{1,2}\/\d{1,2}|\d de [a-z]{3}/i.test(x.text.slice(a,b)))?{day:w.day,time:w.time}:null;
+}
+const part=now=>{const h=new Date(now).getHours();return h<5?'noite':h<12?'manha':h<18?'tarde':'noite'};
+const said={manha:'De manhã',tarde:'De tarde',noite:'De noite'};
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+// Parada: três semanas sem prazo, sem urgência e sem ninguém mexer.
+const old=(x,now)=>!x.pin&&!x.urg&&!dueOf(x,now)&&(x.touch||x.born)&&now-(x.touch||x.born)>21*DAY;
+function start(tasks,asks,ctx){
+ const now=ctx.now,name=id=>(ctx.projects.find(p=>p.id===id)||{}).name||'',open=tasks.filter(x=>!x.done),by={},alive={};
+ for(const x of tasks){if(!x.done)by[x.project]=(by[x.project]||0)+1;alive[x.project]=Math.max(alive[x.project]||0,x.touch||0,x.born||0)}
+ const habit=(ctx.habits||{})[part(now)]||{},total=Object.keys(habit).reduce((a,k)=>a+habit[k],0),all=[];
+ for(const x of open){
+  if(x.after&&x.after>iso(day(now,0)))continue;
+  const due=dueOf(x,now),left=due?gap(due.day,now):null,why=[];let s=0;const add=(n,t)=>{s+=n;if(t&&n>0)why.push([n,t])};
+  if(due){
+   if(left<-7)continue;
+   if(left<0)add(100,left===-1?'Era para ontem':'Passou do prazo há '+pl(-left,'dia','dias'));
+   else if(left===0)add(95+(due.time?3:0),'É para hoje'+(due.time?', às '+due.time:''));
+   else if(left===1)add(70,'É para amanhã'+(due.time?', às '+due.time:''));
+   else if(left<=3)add(50,'Faltam '+left+' dias');
+   else if(left<=7)add(30,'Faltam '+left+' dias');
+   else add(6,'Tem data, '+due.day.slice(8)+'/'+due.day.slice(5,7));
+  }
+  if(x.urg>0)add(now-(x.touch||now)>5*DAY?15:45,'Você marcou como urgente');
+  if(x.urg<0)add(-40);
+  if(x.pin)add(30,'Você fixou');
+  if(old(x,now))add(-60);
+  const still=alive[x.project]?Math.floor((now-alive[x.project])/DAY):0;
+  if(x.project!=='pc'&&name(x.project)&&still>=7&&still<60)add(18,name(x.project)+' não anda há '+still+' dias');
+  if(total>=6&&(habit[x.project]||0)/total>=.5&&name(x.project))add(12,said[part(now)]+' você costuma pegar '+name(x.project));
+  add(-12*(x.skips||0));
+  // Sem sinal nenhum, vale a mais recente: é o que está na cabeça.
+  const age=x.touch||x.born?(now-(x.touch||x.born))/DAY:30;add(Math.max(0,8-age),age<1?'Entrou hoje':age<4?'Entrou há pouco':'');
+  if(s>0)all.push({type:'task',id:x.id,project:x.project,score:Math.round(s*100)/100,why:why.length?why.sort((a,b)=>b[0]-a[0])[0][1]:'Em aberto'});
+ }
+ for(const d of asks){
+  if(d.answer||d.after&&d.after>iso(day(now,0)))continue;
+  const n=by[d.project]||0,age=datum(d.asked)?Math.max(0,-gap(d.asked,now)):0;
+  all.push({type:'ask',id:d.id,project:d.project,score:40+Math.min(30,8*n)+Math.min(15,age*1.5)-12*(d.skips||0),why:n?name(d.project)+' tem '+pl(n,'tarefa','tarefas')+' e espera essa resposta':age>1?'Espera você há '+age+' dias':'O projeto espera essa resposta'});
+ }
+ all.sort((a,b)=>b.score-a.score);
+ const top=[],used={};
+ for(const x of all){if(top.length>=(ctx.max||3))break;const k=x.project;if((used[k]||0)>=2||x.type==='ask'&&top.some(y=>y.type==='ask'&&y.project===k))continue;used[k]=(used[k]||0)+1;top.push(x)}
+ return top;
+}
+return {start,dueOf,old,gap,part,organize,correct,when,alike,bag,flat,split,kindOf,projectOf,learn,read,urgency,iso,day};
+})();
+/* organiza:fim */
 const $=id=>document.getElementById(id), native=window.CentralAndroid, KEY='central.mobile.v1';
 const icons={down:'M7 10L12 15 17 10',next:'M10 6.5L15.5 12 10 17.5',back:'M14.5 5.5L8 12 14.5 18.5',close:'M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5',plus:'M12 5V19M5 12H19',
 send:'M12 19V5.5M6 11.5L12 5.5 18 11.5',search:'M4.5 10.8a6.3 6.3 0 1 0 12.6 0a6.3 6.3 0 1 0 -12.6 0M15.4 15.4L20 20',swap:'M20 8V6.5Q20 5 18.5 5H5Q3.5 5 3.5 6.5V15H12.5M2 18.5H12.5M17 11H20.5Q21.5 11 21.5 12V19.5Q21.5 20.5 20.5 20.5H17Q16 20.5 16 19.5V12Q16 11 17 11Z',more:'M12 5.6V5.7M12 12V12.1M12 18.4V18.5',
@@ -618,13 +1061,13 @@ task:'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M8.6 12.3L11 14.7 15.4 9.8',folder:'M3
 edit:'M4.5 19.5L5.5 15 16 4.5 19.5 8 9 18.5ZM13.7 6.8L17.2 10.3',trash:'M4.5 6.5H19.5M9 6.5V4H15V6.5M6.5 6.5L7.4 20H16.6L17.5 6.5M10 10.5V16M14 10.5V16',
 get:'M12 4V15M7 10L12 15 17 10M4.5 16.5V20H19.5V16.5',take:'M12 15V4M7 9L12 4 17 9M4.5 16.5V20H19.5V16.5',box:'M4 5H20V9.5H4ZM5.5 9.5V19.5H18.5V9.5M10 13H14',warn:'M12 4L21 19.5H3ZM12 10V14.3M12 16.9V17',
 home:'M4 11.2L12 4.5 20 11.2V19.5H14.5V14H9.5V19.5H4Z',list:'M4 6.5L5.5 8 8.5 5M4 12.5L5.5 14 8.5 11M4 18.5L5.5 20 8.5 17M12 7H20M12 13H20M12 19H20',grid:'M4.5 4.5H10V10H4.5ZM14 4.5H19.5V10H14ZM4.5 14H10V19.5H4.5ZM14 14H19.5V19.5H14Z',go:'M5 12H19M13 6L19 12 13 18',free:'M4 8H14M18 8H20M4 16H6M10 16H20M14 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',undo:'M8.5 5L4.5 9 8.5 13M4.5 9H14.5A5 5 0 0 1 14.5 19H9',
-sun:'M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 3V4.5M12 19.5V21M3 12H4.5M19.5 12H21M5.6 5.6L6.7 6.7M17.3 17.3L18.4 18.4M5.6 18.4L6.7 17.3M17.3 6.7L18.4 5.6',lamp:'M10 10H14L15.6 20.5H8.4ZM8.8 10H15.2M10.2 10V6.6H13.8V10M9.4 6.6L12 4 14.6 6.6ZM17.6 7.6L20.8 6.4M17.6 9.6L20.8 10.8M6.4 7.6L3.2 6.4M6.4 9.6L3.2 10.8',glare:'M12 3.5V8.6M12 15.4V20.5M3.5 12H8.6M15.4 12H20.5M6 6L9.6 9.6M14.4 14.4L18 18M6 18L9.6 14.4M14.4 9.6L18 6'};
+sun:'M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 3V4.5M12 19.5V21M3 12H4.5M19.5 12H21M5.6 5.6L6.7 6.7M17.3 17.3L18.4 18.4M5.6 18.4L6.7 17.3M17.3 6.7L18.4 5.6',lamp:'M10 10H14L15.6 20.5H8.4ZM8.8 10H15.2M10.2 10V6.6H13.8V10M9.4 6.6L12 4 14.6 6.6ZM17.6 7.6L20.8 6.4M17.6 9.6L20.8 10.8M6.4 7.6L3.2 6.4M6.4 9.6L3.2 10.8',glare:'M12 3.5V8.6M12 15.4V20.5M3.5 12H8.6M15.4 12H20.5M6 6L9.6 9.6M14.4 14.4L18 18M6 18L9.6 14.4M14.4 9.6L18 6',clock:'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 7.5V12L15 14',flag:'M6 21V4.5M6 5Q9 3 12.5 4.8T19 5V13.5Q16 15.5 12.5 13.8T6 14',later:'M4.5 12a7.5 7.5 0 1 0 2.4-5.5M7 3V6.8H10.8M12 8V12.2L14.6 14'};
 const ico=(k,c)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(c?' class="'+c+'"':'')+'><path d="'+icons[k]+'"/></svg>';
 const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const kinds={task:'Tarefa',note:'Nota',prompt:'Pergunta para IA',answer:'Resposta',finish:'Concluir tarefa',reopen:'Reabrir tarefa'};
-const limits={task:150,note:4000,prompt:1599,answer:2000};
+const limits={task:300,note:4000,prompt:1599,answer:2000};
 const anyWay='Faça como achar melhor e me diga o que escolheu.';
 // O mar da Central. Formas chapadas, como papel recortado, na mesma família da paisagem do Windows. Cada coisa diz algo:
 // o sol e a lua mostram a hora, cada jangada é um projeto com coisa em aberto e o farol acende quando há decisão esperando.
@@ -811,7 +1254,7 @@ function paintWindow(c,W,H,t,o){
 
 let db,pages=[],look={tab:'home',project:'',seek:null,done:false,kind:'',told:false,card:''},undo,yes,choosing,timer,came,most=80,cut,drawn;
 function start(){
- const empty={projects:[],items:[],decisions:[],got:{},gone:[],drafts:{},pcAt:'',clock:0};
+ const empty={projects:[],items:[],decisions:[],got:{},gone:[],lost:[],unsaid:[],drafts:{},pcAt:'',clock:0};
  let raw='';
  try{
  raw=(native?native.load():localStorage.getItem(KEY))||'';
@@ -827,6 +1270,8 @@ function start(){
  }
  // Antes da 6.2 não havia data da mudança. 1 quer dizer que o item é daquela época.
  for(const x of db.items)if(x.rev===undefined){x.rev=x.pc&&!x.done?0:1;if(x.rev)x.sent=true}
+ // De quando é cada item. Sem essa data, tudo o que veio antes pareceria parado há tempo demais.
+ for(const x of db.items)if(!x.born)x.born=x.rev>1?x.rev:Date.now()-432e6;
  // Antes havia um rascunho só. Agora cada item e cada pergunta guarda o seu.
  const one=db.draft;delete db.draft;
  if(one&&one.text)db.drafts[one.id]={kind:one.kind,text:one.text,project:one.project,...(find(one.id)||question(one.id)?{}:{fresh:true})};
@@ -841,7 +1286,7 @@ function persist(quiet){
  return false}
 }
 // Grava a mudança ou volta tudo como estava.
-function change(work){const before=JSON.stringify(db);work();if(persist())return true;db=JSON.parse(before);return false}
+function change(work){const before=JSON.stringify(db);work();if(persist()){soon();return true}db=JSON.parse(before);return false}
 const now=()=>db.clock=Math.max(Date.now(),(db.clock||0)+1);
 const find=id=>db.items.find(x=>x.id===id);
 const question=id=>db.decisions.find(x=>x.id===id);
@@ -858,13 +1303,13 @@ function pending(x){
  if(x.question)return x.answer?'answer':'';
  if(x.kind!=='task'||!x.pc&&!x.done)return x.kind;
  if(x.done)return x.pc||x.sent||db.got[x.id]?'finish':'';
- return x.sent?'reopen':'';
+ return x.sent||db.link&&x.pc&&x.checked?'reopen':'';
 }
 function outbound(){
  const out=[];
  for(const x of db.items){
  const kind=pending(x);
- if(kind)out.push({id:(kind==='finish'&&!x.pc?'mob:':'')+x.id,kind,project:x.project,text:x.text,done:!!x.done,rev:x.rev,...(kind==='finish'&&(x.edit||0)>(db.got[x.id]||0)?{edited:true}:{})});
+ if(kind)out.push({id:(kind==='finish'&&!x.pc?'mob:':'')+x.id,kind,project:x.project,text:x.text,done:!!x.done,rev:x.rev,textRev:x.edit||x.first||(x.checked?0:x.rev),doneRev:x.checked||0,...(x.tag?{tag:x.tag}:{}),...(x.due?{due:x.due,time:x.time||''}:{}),...(x.urg?{urg:x.urg}:{}),...(x.decided?{decided:true}:{}),...(kind==='finish'&&(x.edit||0)>(db.got[x.id]||0)?{edited:true}:{})});
  }
  for(const d of db.decisions)if(pending(d))out.push({id:d.id,kind:'answer',project:d.project,text:d.answer,question:d.question,rev:d.rev});
  return out;
@@ -872,6 +1317,7 @@ function outbound(){
 const source=x=>x.kind==='answer'?question(x.id):find(x.id.replace(/^mob:/,''));
 const stamp=at=>new Date(at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(', ',' às ');
 function where(x){
+ if(db.link&&pending(x))return x.out===x.rev?'Enviado em '+stamp(x.outAt)+'. O PC confirma sozinho.':'Vai sozinho para o PC';
  if(pending(x))return x.out===x.rev?'Foi no arquivo de '+stamp(x.outAt)+'. O PC ainda não confirmou.':'Falta levar ao PC';
  return x.pc?'Veio do PC':db.got[x.id]?'Já está no PC':'Só no celular';
 }
@@ -924,17 +1370,23 @@ const crown=x=>'<div class="crown">'+x+SHORE+'</div>';
 const sec=(name,right)=>'<div class="sec"><span role="heading" aria-level="2">'+name+'</span>'+(right||'')+'</div>';
 const sub=x=>'<div class="sec sm"><span role="heading" aria-level="2">'+x+'</span></div>';
 const zero=(scene,text,more)=>'<div class="zero"><canvas data-sea="'+scene+'" aria-hidden="true"></canvas><p>'+text+'</p>'+(more||'')+'</div>';
-const state=x=>db.drafts[x.id]?'<em>texto não salvo</em>':pending(x)&&x.out!==x.rev?'<em>falta levar</em>':'';
+const state=x=>db.drafts[x.id]?'<em>texto não salvo</em>':!db.link&&pending(x)&&x.out!==x.rev?'<em>falta levar</em>':'';
 
 function row(x,end,plainRow){
  const id=esc(x.id),facts=[];
  if(!plainRow)facts.push(dot(x.project)+esc(titleOf(x.project)));
- if(x.question)facts.push(x.answer?'Resposta: '+esc(x.answer):since(x.asked));else if(isNote(x))facts.push(ago(x.rev));
+ if(x.question)facts.push(x.answer?'Resposta: '+esc(x.answer):since(x.asked));else if(isNote(x))facts.push(ago(x.rev));else facts.push(dueText(x));
+ if(x.decided)facts.push('decidido');
  facts.push(state(x));
  const line=facts.filter(Boolean).join(', ');
  return '<div class="row'+(x.done?' done':'')+(end?' z':'')+'" data-k="r'+id+'">'+
  (x.kind==='task'?'<button class="tick flat" data-do="toggle" data-id="'+id+'" aria-label="'+(x.done?'Reabrir':'Concluir')+': '+esc(x.text)+'"><i>'+ico('check')+'</i></button>':'<span class="ic">'+ico(x.question?'ask':x.kind)+'</span>')+
  '<button class="open flat" data-do="open" data-id="'+id+'"><span class="t"><s>'+(plainRow?esc(x.question||x.text):found1(x.question||x.text))+'</s></span>'+(line?'<small>'+line+'</small>':'')+'</button>'+(x.pin&&!x.done?ico('pin','pin'):'')+'</div>';
+}
+// Uma das três da frente: o motivo vem escrito, e dá para deixar para amanhã.
+function leadRow(y,end){
+ const x=find(y.id),id=esc(x.id),hot=/^(?:É para hoje|Era para|Passou)/.test(y.why);
+ return '<div class="row lead'+(end?' z':'')+'" data-k="r'+id+'"><button class="tick flat" data-do="toggle" data-id="'+id+'" aria-label="Concluir: '+esc(x.text)+'"><i>'+ico('check')+'</i></button><button class="open flat" data-do="open" data-id="'+id+'"><span class="t"><s>'+esc(x.text)+'</s></span><small>'+dot(x.project)+(hot?'<em>'+esc(y.why)+'</em>':esc(y.why))+(y.why.includes(titleOf(x.project))?'':', '+esc(titleOf(x.project)))+(state(x)?', '+state(x):'')+'</small></button>'+round('snooze','later','Deixar para amanhã',x.id)+'</div>';
 }
 // Desenhar centenas de linhas a cada toque trava o celular: a lista cresce conforme a rolagem.
 let room;
@@ -956,20 +1408,27 @@ const tile=x=>'<button class="tile" data-k="t'+esc(x.id)+'" data-do="open" data-
 // A decisão da vez se responde no próprio cartão.
 function deck(){
  const all=waiting();if(!all.length)return '';
- const d=all.find(x=>x.id===look.card)||all[0],by=[...new Set(all.map(x=>x.project))],id=esc(d.id);
+ const best=Organiza.start(db.items.filter(x=>x.kind==='task'),all,{now:Date.now(),projects:db.projects,max:50}).find(x=>x.type==='ask'),d=all.find(x=>x.id===look.card)||all.find(x=>best&&x.id===best.id)||all[0],by=[...new Set(all.map(x=>x.project))],id=esc(d.id);
  return '<div class="buoy" data-k="d'+id+'" data-project="'+esc(d.project)+'"><p class="cap">'+dot(d.project)+'<span>'+esc(titleOf(d.project))+'</span><b>'+since(d.asked)+'</b></p><button class="q flat" data-do="open" data-id="'+id+'"><span>'+esc(d.question)+'</span></button><div class="reply">'+
  (d.yesno&&!db.drafts[d.id]?press('quick',d.id,'Sim','main','Sim')+press('quick',d.id,'Não','','Não')+press('open',d.id,'Outra'):press('open',d.id,db.drafts[d.id]?'Continuar resposta':'Responder','main')+(all.length>1?press('turn',d.id,'Ver outra'):''))+'</div></div>'+
  (all.length>1?'<div class="pills">'+by.map(p=>{const n=all.filter(x=>x.project===p).length;return '<button class="pill" data-do="card" data-id="'+esc(p)+'" aria-pressed="'+(p===d.project)+'"><span>'+esc(titleOf(p))+'</span><b>'+n+'</b></button>'}).join('')+'<button class="pill" data-do="asks" data-id="">Ver todas</button></div>':'');
 }
+// Dentro do projeto, quem tem prazo vem antes. Parada há três semanas vai para a maré baixa, no fim e fechada.
+const byDay=all=>all.map((x,i)=>[x,i,(due(x)||{day:'9'}).day]).sort((a,b)=>a[2]<b[2]?-1:a[2]>b[2]?1:a[1]-b[1]).map(a=>a[0]);
+const resting=x=>!x.done&&!db.drafts[x.id]&&Organiza.old(x,Date.now());
+function low(all){
+ if(!all.length||look.done)return '';const open=(db.shut||[]).includes('~low');
+ return '<button class="sec sm flat" data-k="s~low" data-do="fold" data-id="~low" aria-expanded="'+open+'">'+ico('later')+'<span>Paradas há mais de 3 semanas</span><em>'+count('s~low',all.length)+'</em>'+ico('down')+'</button>'+(open?some(all,(x,end)=>row(x,end)):'');
+}
 const tabs={
  home(){
- const q=waiting().length,t=db.items.filter(openTask),started=Object.values(db.drafts).find(r=>r.fresh),notes=db.items.filter(isNote),told=db.decisions.some(x=>x.answer),all=projects(),on=new Set(t.map(x=>x.project)).size;
+ const q=waiting().length,t=db.items.filter(openTask),started=Object.values(db.drafts).find(r=>r.fresh),notes=db.items.filter(isNote),told=db.decisions.some(x=>x.answer),all=projects(),first=ahead(),unsure=doubts().length,on=new Set(t.map(x=>x.project)).size;
  const head=q?['<span>'+count('q',q)+' '+(q===1?'decisão':'decisões')+'</span>','<span>esperando você</span>']:t.length?['<span>'+count('t',t.length)+' '+(t.length===1?'tarefa':'tarefas')+'</span>','<span>em aberto</span>']:['<span>Tudo</span>','<span>em dia</span>'];
- return sky(head.join(''),q&&t.length?label(t.length,'tarefa','tarefas')+' em '+label(on,'projeto','projetos')+'.':q?'Nenhuma tarefa em aberto.':t.length?'Nenhuma decisão esperando.':told?'Suas respostas estão guardadas.':db.pcAt?'Nenhuma pergunta dos projetos.':'As perguntas dos projetos chegam com o arquivo do PC.')+bands([
+ return sky(head.join(''),q&&t.length?label(t.length,'tarefa','tarefas')+' em '+label(on,'projeto','projetos')+'.':q?'Nenhuma tarefa em aberto.':t.length?'Nenhuma decisão esperando.':told?'Suas respostas estão guardadas.':db.pcAt?'Nenhuma pergunta dos projetos.':'As perguntas dos projetos chegam do PC.')+bands([
  deck()+(started?'<button class="resume" data-do="new">'+ico('edit')+'<span>'+esc(started.text)+'</span><small>Continuar</small></button>':''),
- t.length?sec('Tarefas',link('tab','Ver todas'+ico('next'),'tasks'))+pinned(t).slice(0,5).map((x,i,a)=>row(x,i===a.length-1)).join(''):'',
+ t.length||unsure?sec(first.length?'Por onde começar':'Tarefas',t.length?link('tab','Ver todas'+ico('next'),'tasks'):'')+(first.length?first.map((x,i,a)=>leadRow(x,i===a.length-1)).join(''):t.length?'<p class="ease">Nada pede você agora. O resto está em Tarefas.</p>':'')+(unsure?'<button class="resume" data-do="doubts">'+ico('ask')+'<span>'+label(unsure,'dúvida','dúvidas')+' que só você resolve</span><small>Ver</small></button>':''):'',
  all.length?sec('Projetos',link('tab','Ver todos'+ico('next'),'projects'))+'<div class="reel">'+all.slice(0,8).map(project).join('')+'</div>':'',
- (notes.length?sec('Notas',link('tab','Ver todas'+ico('next'),'notes'))+'<div class="reel">'+notes.slice(0,8).map(tile).join('')+'</div>':'')+(told&&q<1?sec('Decisões',link('asks','Ver respostas'+ico('next'))):'')+(db.pcAt?'<p class="floor">'+ico('get')+'Último arquivo do PC: '+stamp(new Date(db.pcAt+'Z').getTime())+'</p>':'')+'<div class="list foot">'+item('aspect','sun','Aparência',themeName()+(aspect().lamp?', farol ligado':', farol desligado'))+'</div>']);
+ (notes.length?sec('Notas',link('tab','Ver todas'+ico('next'),'notes'))+'<div class="reel">'+notes.slice(0,8).map(tile).join('')+'</div>':'')+(told&&q<1?sec('Decisões',link('asks','Ver respostas'+ico('next'))):'')+(db.link?'<p class="floor">'+ico(health().k==='ok'?'check':health().k==='bad'?'warn':'later')+health().t+(health().k==='ok'?', '+stamp(Math.max(db.link.at||0,db.link.sentAt||0)):'')+'</p>':db.pcAt?'<p class="floor">'+ico('get')+'Último arquivo do PC: '+stamp(new Date(db.pcAt+'Z').getTime())+'</p>':'')+'<div class="list foot">'+item('aspect','sun','Aparência',themeName()+(aspect().lamp?', farol ligado':', farol desligado'))+'</div>']);
  },
  tasks(){
  const all=db.items.filter(x=>x.kind==='task'&&!!x.done===look.done),has=projects().filter(({p})=>all.some(same(p.id))),only=has.some(({p})=>p.id===look.project)?look.project:'';
@@ -977,20 +1436,20 @@ const tabs={
  (has.length>1?'<div class="chips"><button class="chip" data-do="only" data-id="" aria-pressed="'+!only+'">Todos</button>'+has.map(({p})=>'<button class="chip" data-do="only" data-id="'+esc(p.id)+'" aria-pressed="'+(only===p.id)+'">'+dot(p.id)+'<span>'+esc(p.name)+'</span></button>').join('')+'</div>':'');
  if(!all.length)return head+zero(look.done?'calm':'wing',look.done?'O que você concluir aparece aqui.':'Nenhuma tarefa em aberto.');
  return head+has.filter(({p})=>!only||p.id===only).map(({p})=>{
- const mine=pinned(all.filter(same(p.id)));if(!room){cut=true;return ''}
+ const mine=pinned(byDay(all.filter(x=>same(p.id)(x)&&!resting(x))));if(!mine.length)return '';if(!room){cut=true;return ''}
  const shut=!only&&(db.shut||[]).includes(p.id);
  return '<button class="sec sm flat" data-k="s'+esc(p.id)+'" data-do="fold" data-id="'+esc(p.id)+'" aria-expanded="'+!shut+'">'+flag(p.id)+'<span>'+esc(p.name)+'</span><em>'+count('s'+p.id,mine.length)+'</em>'+ico('down')+'</button>'+(shut?'':some(mine,(x,end)=>row(x,end,true)));
- }).join('');
+ }).join('')+low(all.filter(x=>resting(x)&&(!only||same(only)(x))));
  },
  projects(){
  if(racked())return rackDeck();
  const all=projects(),busy=all.filter(x=>x.f.busy).length;
- return sky('Projetos',all.length?busy?count('projects',busy)+' com algo em aberto':'Tudo em dia':'',true).replace(/<\/div>$/,viewSwitch()+'</div>').replace('sky low','sky low duo')+'<section class="band fills tail">'+(all.length?'<div class="grid">'+all.map(project).join('')+'</div>':zero('calm','Os projetos chegam com o arquivo do PC.',press('load','','Abrir arquivo do PC','main')))+'</section>';
+ return sky('Projetos',all.length?busy?count('projects',busy)+' com algo em aberto':'Tudo em dia':'',true).replace(/<\/div>$/,viewSwitch()+'</div>').replace('sky low','sky low duo')+'<section class="band fills tail">'+(all.length?'<div class="grid">'+all.map(project).join('')+'</div>':(drives()?zero('calm','Os projetos chegam do PC.',press('swap','','Ligar com o PC','main')):zero('calm','Os projetos chegam com o arquivo do PC.',press('load','','Abrir arquivo do PC','main'))))+'</section>';
  },
  notes(){
- const all=db.items.filter(x=>look.kind?x.kind===look.kind:isNote(x)),cols=['',''];
+ const all=db.items.filter(x=>look.kind?x.kind===look.kind:isNote(x)),cols=root.classList.contains('large')?['']:Array(window.innerWidth>=1140?4:window.innerWidth>=700?3:2).fill('');
  return sky('Notas',all.length?count('notes',all.length)+(all.length===1?' guardada':' guardadas'):'',true)+'<section class="band fills tail">'+seg('notes','sort',look.kind,[['','Todas'],['note','Notas'],['prompt','Para a IA']])+FLOW+
- (all.length?(some(all,x=>{const h=tile(x),i=cols[0].length>cols[1].length&&!root.classList.contains('large')?1:0;cols[i]+=h;return ''}),'<div class="wall"><div>'+cols[0]+'</div><div>'+cols[1]+'</div></div>'):zero('bottle',look.kind==='prompt'?'Nenhuma pergunta para IA.':'Nenhuma nota ainda.'));
+ (all.length?(some(all,x=>{const h=tile(x),i=cols.reduce((a,c,k)=>c.length<cols[a].length?k:a,0);cols[i]+=h;return ''}),'<div class="wall">'+cols.map(c=>'<div>'+c+'</div>').join('')+'</div>'):zero('bottle',look.kind==='prompt'?'Nenhuma pergunta para IA.':'Nenhuma nota ainda.'));
  }
 };
 function found(){
@@ -1000,8 +1459,8 @@ function found(){
 }
 function welcome(){
  const step=(icon,title,text)=>'<div class="step">'+ico(icon)+'<p><b>'+title+'</b><small>'+text+'</small></p></div>';
- return sky('<span>Seus projetos</span><span>no bolso</span>','Mesmo com o computador desligado.')+'<section class="band tail welcome"><div class="pair">'+press('load','','Abrir arquivo do PC','main')+press('new','','Só anotar')+'</div><div style="margin-top:18px">'+step('get','Receba do PC','Projetos, tarefas e perguntas chegam em um arquivo.')+
- step('ask','Decida e conclua','Responda ao que os projetos perguntaram.')+step('take','Leve de volta','O que você mudou volta em outro arquivo.')+'</div></section>';
+ return sky('<span>Seus projetos</span><span>no bolso</span>','Mesmo com o computador desligado.')+'<section class="band tail welcome"><div class="pair">'+(drives()?press('swap','','Ligar com o PC','main'):press('load','','Abrir arquivo do PC','main'))+press('new','','Só anotar')+'</div><div style="margin-top:18px">'+(drives()?step('get','Ligue com o PC uma vez','Projetos, tarefas e perguntas chegam e voltam sozinhos.'):step('get','Traga do PC','No computador, abra Celular e salve o arquivo.'))+
+ step('ask','Decida e conclua','Responda ao que os projetos perguntaram.')+step('note','Jogue o que lembrar','A Central separa por projeto, prazo e prioridade.')+'</div></section>';
 }
 function list(){room=most;cut=false;return look.seek!==null?found():!db.items.length&&!db.decisions.length&&!db.projects.length&&look.tab==='home'&&!Object.keys(db.drafts).length?welcome():tabs[look.tab]()}
 // Ao rolar, só as linhas novas entram. Refazer a lista tiraria o foco de quem usa leitor de tela.
@@ -1026,7 +1485,7 @@ function home(){
  const out=outbound(),fresh=out.some(x=>source(x).out!==x.rev),started=Object.values(db.drafts).some(r=>r.fresh);
  if(look.seek!==null){if(!$('bar').seeking){glide($('bar'),[{opacity:.4},{opacity:1}],200,{easing:SOFT});$('bar').innerHTML='<div class="field">'+ico('search')+'<input id="seek" type="text" enterkeyhint="search" autocomplete="off" placeholder="Buscar" aria-label="Buscar em tarefas, decisões e notas"></div>'+round('unseek','close','Fechar a busca');$('bar').seeking=true;glide($('bar').querySelector('.field'),[{clipPath:'inset(0 0 0 82% round 17px)'},{clipPath:'inset(0 0 0 0% round 17px)'}],420,{easing:SOFT})}}
  else{$('bar').seeking=false;
- $('bar').innerHTML='<button class="brand flat" data-do="aspect" aria-label="Central. Abrir Aparência"></button>'+round('seek','search','Buscar')+(fresh?'<button class="cta" data-do="carry" aria-label="'+label(out.length,'item','itens')+' para levar ao PC">'+ico('take')+'Levar '+out.length+' ao PC</button>':round('swap','swap','Trocar com o PC'+(out.length?'. '+label(out.length,'item','itens')+' esperando o PC confirmar':'')))}
+ $('bar').innerHTML='<button class="brand flat" data-do="aspect" aria-label="Central. Abrir Aparência"></button>'+round('seek','search','Buscar')+(fresh&&!db.link?'<button class="cta" data-do="carry" aria-label="'+label(out.length,'item','itens')+' para levar ao PC">'+ico('take')+'Levar '+out.length+' ao PC</button>':round('swap','swap',db.link?'Troca com o PC: '+health().t:'Trocar com o PC'+(out.length?'. '+label(out.length,'item','itens')+' esperando o PC confirmar':'')).replace('</button>',db.link&&health().k!=='ok'?'<i class="pulse '+health().k+'"></i></button>':'</button>'))}
  if(!$('tabs')){
  const all=[['home','home','Início'],['tasks','list','Tarefas'],['projects','grid','Projetos'],['notes','note','Notas']].map(([k,icon,name])=>[k,ico(icon)+name]);
  $('nav').innerHTML='<div id="tabs">'+all.map(([k,x])=>'<button class="tab flat" data-do="tab" data-id="'+k+'">'+x+'</button>').join('')+water('tabs',all.map(x=>x[1]))+'</div><button class="plus flat" data-do="new"><i class="face">'+ico('plus')+'<b class="dot" hidden></b></i></button>';
@@ -1046,7 +1505,7 @@ const told=(d,one)=>'<div class="told" data-k="a'+esc(d.id)+'">'+(one?'':'<p cla
 const views={
  project(p){
  const it=p.id==='pc'?{id:'pc',name:'Geral'}:db.projects.find(x=>x.id===p.id),mine=same(p.id),q=db.decisions.filter(x=>!x.answer&&mine(x)),done=db.decisions.filter(x=>x.answer&&mine(x)),t=pinned(db.items.filter(x=>openTask(x)&&mine(x))),n=db.items.filter(x=>isNote(x)&&mine(x)),old=db.items.filter(x=>x.done&&mine(x)),f=facts(it),part=(name,x)=>x?sub(name)+x:'',rows=a=>a.map((x,i)=>row(x,i===a.length-1,true)).join('');
- return '<div class="bar">'+round('back','back','Voltar')+'<div class="who"></div><button class="cta" data-do="new" data-id="'+esc(p.id)+'">'+ico('plus')+'Anotar</button></div><main><div class="crown big">'+(racked()?'':'<canvas class="scene" data-sea="boat" data-big="1" data-id="'+esc(p.id)+'" aria-hidden="true"></canvas>')+'</div><div class="under"><div class="named"><h1 tabindex="-1">'+esc(it.name)+'</h1><p>'+f.text+'</p></div>'+
+ return '<div class="bar">'+round('back','back','Voltar')+'<div class="who"></div><button class="cta" data-do="new" data-id="'+esc(p.id)+'">'+ico('plus')+'Anotar</button></div><main><div class="crown big">'+(racked()?'':'<canvas class="scene" data-sea="boat" data-big="1" data-id="'+esc(p.id)+'" aria-hidden="true"></canvas>')+'</div><div class="under two"><div class="named"><h1 tabindex="-1">'+esc(it.name)+'</h1><p>'+f.text+'</p></div>'+
  part('Esperando você',rows(q))+part('Tarefas',rows(t.slice(0,p.all?1e4:60))+(t.length>60&&!p.all?press('more',p.id,'Mostrar todas','wide'):''))+part('Notas',rows(n.slice(0,60)))+part('Decidido',done.map(d=>told(d)).join(''))+part('Concluídas',rows(old.slice(0,30)))+
  (q.length+t.length+n.length+done.length+old.length?'':'<p class="note">Nada em aberto neste projeto.</p>')+'</div></main>';
  },
@@ -1068,9 +1527,9 @@ const views={
  },
  item(p){
  const x=find(p.id),id=x.id,line=(icon,t)=>'<p>'+icon+'<span>'+t+'</span></p>';
- return bar(kinds[x.kind],'',round('menu','more','Mais opções',id))+'<main>'+crown('<p class="of">'+dot(x.project)+'<span>'+esc(titleOf(x.project))+'</span></p><h2 class="txt'+(x.kind!=='task'||x.text.length>140?' long':'')+'">'+esc(x.text)+'</h2>')+'<div class="under"><div class="facts">'+(x.done?line(ico('check'),'Concluída'):'')+line(ico(pending(x)?'take':x.pc?'pc':'phone'),esc(where(x)))+
- (x.pc?line(ico('edit'),'O texto só muda no PC.'):x.kind==='prompt'?line(ico('prompt'),'Vai para o PC como rascunho. O celular não consulta IA.'):'')+(db.drafts[id]?line(ico('note'),'<em>Há um texto não salvo.</em>'):'')+'</div></div></main>'+
- '<div class="dock"><div class="acts">'+(x.pc?'':press('edit',id,db.drafts[id]?'Continuar edição':'Editar'))+(x.kind==='task'?press('toggle',id,x.done?'Reabrir':'Concluir',x.done?'':'main'):'')+'</div></div>';
+ return bar(kinds[x.kind],'',round('menu','more','Mais opções',id))+'<main>'+crown('<p class="of">'+dot(x.project)+'<span>'+esc(titleOf(x.project))+'</span></p><h2 class="txt'+(x.kind!=='task'||x.text.length>140?' long':'')+'">'+esc(x.text)+'</h2>')+'<div class="under"><div class="facts">'+(x.kind==='task'&&!x.done?'<p>'+ico('clock')+'<span>'+(dueText(x)||'Sem prazo')+'</span></p>'+(x.urg>0?line(ico('warn'),'Urgente'):x.urg<0?line(ico('free'),'Sem pressa'):''):'')+(x.done?line(ico('check'),'Concluída'):'')+line(ico(pending(x)?'take':x.pc?'pc':'phone'),esc(where(x)))+
+ (x.pc?line(ico('edit'),'O texto só muda no PC.'):x.kind==='prompt'?line(ico('prompt'),'Vai para o PC como rascunho. O celular não consulta IA.'):'')+(x.raw&&x.raw!==x.text?line(ico('note'),'Você escreveu: '+esc(x.raw)):'')+(db.drafts[id]?line(ico('note'),'<em>Há um texto não salvo.</em>'):'')+'</div></div></main>'+
+ '<div class="dock"><div class="acts">'+(x.pc?'':press('edit',id,db.drafts[id]?'Continuar edição':'Editar'))+(x.kind==='task'&&!x.done?press('due',id,'Prazo'):'')+(x.kind==='task'?press('toggle',id,x.done?'Reabrir':'Concluir',x.done?'':'main'):'')+'</div></div>';
  },
  write(p){
  const old=find(p.id),hint={task:'O que precisa ser feito?',note:'O que você quer lembrar?',prompt:'O que perguntar à IA no PC?'}[p.kind],near=[p.project,...projects().map(x=>x.p.id)].filter((x,i,a)=>a.indexOf(x)===i).slice(0,6);
@@ -1082,9 +1541,11 @@ const views={
  swap(){
  const out=outbound(),n=out.length,left=out.filter(x=>source(x).out!==x.rev).length,at=db.pcAt?new Date(db.pcAt+'Z'):null,damaged=native?native.kept():localStorage.getItem(KEY+'.damaged');
  const way=(go,skin,title,text,button)=>'<div class="path"><canvas data-sea="way" data-go="'+go+'" data-skin="'+skin+'" aria-hidden="true"></canvas><div class="in"><h2>'+title+'</h2><p>'+text+'</p>'+button+'</div></div>';
- return bar('Trocar com o PC')+'<main>'+crown('')+'<div class="under">'+way(1,0,'Receber do PC',at&&!isNaN(at)?'Último arquivo: '+stamp(at):'No PC, abra Celular e salve o arquivo.',press('load','','Abrir arquivo do PC'))+
+ const h=health(),kept=native&&native.guarded&&native.guarded(),auto=db.link?'<div class="health '+h.k+'"><i>'+ico(h.k==='ok'?'check':h.k==='bad'?'warn':'later')+'</i><div><h2>'+h.t+'</h2><p>'+(h.s||'')+'</p></div></div>'+(h.k==='bad'?press('link1','','Ligar de novo','main wide'):press('refresh','','Atualizar agora','wide')):
+ !drives()?'':'<div class="health off"><i>'+ico('swap')+'</i><div><h2>Nunca mais subir arquivo</h2><p>Ligue uma vez. Depois o celular e o PC se atualizam sozinhos pelo seu Google Drive.</p></div></div><ol class="turns"><li>No PC, abra a Central. Ela cria a pasta <b>Central - Celular e PC</b> no seu Drive.</li><li>Aqui, toque em <b>Ligar com o Drive</b> e entre nessa pasta.</li><li>Toque em <b>Usar esta pasta</b> e em <b>Permitir</b>.</li></ol>'+press('link1','','Ligar com o Drive','main wide')+'<p class="note">Sem senha: o app só enxerga essa pasta. <button class="plainlink flat" data-do="link2">O Drive não deixa escolher a pasta?</button></p>';
+ return bar('Trocar com o PC')+'<main>'+crown('')+'<div class="under">'+auto+(drives()||db.link?sub(db.link?'Por arquivo, se precisar':'Ou por arquivo'):'')+way(1,0,'Receber do PC',at&&!isNaN(at)?'Último arquivo: '+stamp(at):'No PC, abra Celular e salve o arquivo.',press('load','','Abrir arquivo do PC'))+
  way(-1,2,'Levar para o PC',left?label(left,'item ainda não foi','itens ainda não foram')+'.':n?label(n,'item foi','itens foram')+' no último arquivo. Falta o PC confirmar.':'Nada mudou desde a última troca.',n?press('carry','',left?'Conferir e levar':'Levar de novo'):'')+
- sub('Cópia de segurança')+card(item('copy','box','Salvar cópia do celular','Para trazer de volta, use Abrir arquivo do PC',{off:!db.items.length&&!db.decisions.length})+
+ sub('Cópia de segurança')+card((kept?item('before','undo','Voltar antes da última atualização','Traz de volta o que faltar. Nada do que está aqui some'):'')+(db.link?item('unlink','close','Desligar do Drive','Os dois param de se atualizar'):'')+item('copy','box','Salvar cópia do celular','Para trazer de volta, use Abrir arquivo do PC',{off:!db.items.length&&!db.decisions.length})+
  (damaged?item('damaged','warn','Salvar dados que não abriram','O que estava guardado e não pôde ser lido'):''))+
  '<p class="note">Os arquivos podem ser lidos por qualquer pessoa. Envie e guarde só onde você confia.</p></div></main>';
  },
@@ -1109,7 +1570,7 @@ function render(moved){
  return;
  }
  const old=moved&&!same&&!el.hidden&&gone?past():null;if(old)el=$('page');
- el.className='page over'+(worn()?' worn':'');
+ el.className='page over'+(worn()?' worn':'')+(/^(?:project|asks|doubts)$/.test(p.type)?'':' narrow');
  el.innerHTML=views[p.type](p);
  el.hidden=false;
  el.style.zIndex='';
@@ -1118,7 +1579,7 @@ function render(moved){
  if(same){parts().forEach((x,i)=>{x.scrollTop=at[i]||0});const b=held.do&&[...el.querySelectorAll('[data-do]')].find(b=>b.dataset.do===held.do&&b.dataset.id===held.id);if(b)b.focus({preventScroll:true})}
  else{const h=el.querySelector('h1');if(moved==='back'&&p.top)el.querySelector('main').scrollTop=p.top;if(h)h.focus({preventScroll:true})}
  el.shown=p;p.was=p.choice;gather();settle(el,before);shade(el.querySelector('main'));
- if($('words')){$('words').value=p.text||'';measure();if(p.type==='write'||p.typing){$('words').focus();p.typing=false}}
+ if($('words')){$('words').value=p.text||'';if(p.type==='cast')cast();else measure();if(p.type==='write'||p.type==='cast'||p.typing){$('words').focus();p.typing=false}}
  if(p.type==='carry')sumUp();
  rest();level();
  if(moved==='back'){if(old)fold(old,gone.from,null,()=>{if($('page'))$('page').style.zIndex=''});else el.style.zIndex=''}
@@ -1131,7 +1592,7 @@ function fresh(){most=80;render();$('screen').scrollTop=0}
 function go(p){if(last())last().top=$('page').querySelector('main').scrollTop;pages.push(p);render('go')}
 // Do início, abre no lugar do que estiver aberto.
 function begin(p){if(last()&&['project','asks'].includes(last().type))return go(p);pages=[];go(p);came=p.id}
-function back(){pages.pop();render('back')}
+function back(){pages.pop();render('back');settleIn()}
 function measure(){
  const p=last(),el=$('words'),n=el.value.length,max=limits[p.type==='write'?p.kind:'answer'],over=n>max;
  el.style.height='auto';el.style.height=el.scrollHeight+'px';
@@ -1190,7 +1651,7 @@ function span(){
  set('head',(big/z).toFixed(2)+'px');set('d',d.toFixed(3));set('u',u.toFixed(3));set('n',Math.min(1,n).toFixed(3));root.classList.toggle('single',wide);root.classList.toggle('large',z>=1.25);root.classList.toggle('huge',z>=1.7||z>=1.25&&w<340);
  const head=(h<=430?64:82)+big*(wide?1:2),text=head+(wide&&h<=430?0:10+23.2*u*z*(wide?1:2));
  WIDE.H=Math.round(Math.max(text+(wide?78:76),Math.min(440,h*(h<=430?.5:.60))));WIDE.hy=Math.round(WIDE.H*.66);WIDE.zoom=Math.max(.45,Math.min(1,(wide?(WIDE.hy-58)/84:(WIDE.hy-head-14)/88)/k));
- LOW.H=Math.round(Math.max(h<=430?150:138*u*z+30,Math.min(204,h*.34)));LOW.hy=Math.round(LOW.H*.735);LOW.zoom=.64*Math.min(1,LOW.H/204);
+ LOW.H=Math.round(Math.max(h<=430?124:138*u*z+30,Math.min(204,h*.34)));LOW.hy=Math.round(LOW.H*(h<=430?.78:.735));LOW.zoom=.64*Math.min(1,LOW.H/204);
  set('deep',WIDE.H+'px');set('shoal',LOW.H+'px');
 }
 const sea={pool:Pool(96),boats:[],drops:[],lamp:0,rise:1,view:{...WIDE},speed:{H:0,hy:0,zoom:0},wing:null,next:0,time:Math.random()*60};
@@ -1533,8 +1994,10 @@ const nightfall=()=>{const t=aspect().theme;return t?t==='dark':native&&native.n
 // Veste o tema na tela e, no Android, nas barras do sistema.
 function attire(){root.classList.toggle('dark',nightfall());dress();try{if(native&&native.bars)native.bars(dark,!!aspect().theme)}catch{}for(const x of scenes.values())if(x.on)show(x);wake();if(hung.on&&hung.light)paintRack()}
 try{const mq=matchMedia('(prefers-color-scheme:dark)');if(mq&&mq.addEventListener)mq.addEventListener('change',()=>{if(!aspect().theme)attire()})}catch{}
-const themes=[['auto','Igual ao celular'],['light','Claro'],['dark','Escuro']];
-const themeName=()=>({'':'Tema igual ao do celular',light:'Tema claro',dark:'Tema escuro'})[aspect().theme];
+// Só o aplicativo instalado por APK alcança a pasta do Drive. No aplicativo web a troca é por arquivo.
+const drives=()=>!!(native&&native.pick);
+const themes=[['auto','Automático'],['light','Claro'],['dark','Escuro']];
+const themeName=()=>({'':'Tema automático',light:'Tema claro',dark:'Tema escuro'})[aspect().theme];
 function lights(){
  const a=aspect(),row=(id,icon,name,text,on,off)=>'<button class="item flat" role="switch" aria-checked="'+on+'" data-do="light" data-id="'+id+'"'+(off?' disabled':'')+'>'+ico(icon)+'<span><span class="name">'+name+'</span><small>'+text+'</small></span><i class="switch"></i></button>';
  return row('lamp','lamp','Farol',a.lamp?'Acende quando há decisão esperando.':'Fica apagado, mesmo com decisão esperando.',a.lamp)+row('glare','glare','Luz que ofusca',calm.matches?'Parada: seu celular pede menos movimento.':!a.lamp?'Precisa do farol ligado.':'De vez em quando, no Início. Toque no farol para chamar.',a.glare&&a.lamp&&!calm.matches,!a.lamp||calm.matches);
@@ -1556,7 +2019,7 @@ function shut(){
  const s=$('sheet');if(!s.open||/leave/.test(s.className))return;
  clearTimeout(sheetTimer);
  const slide=glide(s,[{transform:s.style.transform||'none'},{transform:'translate3d(0,105%,0)'}],200,{easing:'cubic-bezier(.4,0,.9,.7)',fill:'forwards'});
- const end=()=>{sheetTimer=0;if(/leave/.test(s.className)){s.className='';s.style.transform='';s.close();if(slide)slide.cancel()}};
+ const end=()=>{sheetTimer=0;if(/leave/.test(s.className)){s.className='';s.style.transform='';s.close();if(slide)slide.cancel();settleIn()}};
  s.className+=' leave';if(slide)sheetTimer=setTimeout(end,190);else end();
 }
 function sure(title,text,name,work){yes=work;sheet(title,'<p class="note">'+text+'</p><div class="pair"><button class="do" data-do="shut">Cancelar</button><button class="do main" data-do="yes">'+name+'</button></div>')}
@@ -1569,7 +2032,7 @@ function toast(msg,back){
 }
 function hush(){const el=$('toast'),end=glide(el,[{transform:'none',opacity:1},{transform:'translate3d(0,20px,0)',opacity:0}],170,{easing:'ease-in',fill:'forwards'}),off=()=>{el.hidden=true;if(end)end.cancel()};onEnd(end,off)}
 // O aviso fica logo acima do que está no pé da tela, sem cobrir botão.
-function rest(){const pe=last()?$('page').querySelector('.dock'):$('nav');$('toast').style.bottom=(pe&&pe.offsetHeight?window.innerHeight-pe.getBoundingClientRect().top:14)+8+'px'}
+function rest(){const pe=last()?$('page').querySelector('.dock'):$('nav').querySelector('.plus')||$('nav');$('toast').style.bottom=(pe&&pe.offsetHeight?window.innerHeight-pe.getBoundingClientRect().top:14)+8+'px'}
 function projectSheet(){
  const all=projects();if(!all.some(x=>x.p.id==='pc'))all.push({p:{id:'pc',name:'Geral'},f:{text:'Sem projeto'}});
  sheet('Guardar em',(all.length>8?'<div class="field">'+ico('search')+'<input id="find" type="text" autocomplete="off" placeholder="Buscar projeto" aria-label="Buscar projeto"></div>':'')+card(all.map(({p,f})=>item('pick',dot(p.id),esc(p.name),f.text,{id:p.id,on:choosing.now===p.id})).join('')));
@@ -1589,7 +2052,11 @@ function writePage(id,kind,project){
  return {type:'write',id,kind:from.kind,project:from.project,text:from.text};
 }
 let sinking;
-const toggle=id=>change(()=>{const it=find(id);it.done=!it.done;it.rev=now()});
+// Resposta retirada depois de ter saído daqui: o PC precisa saber.
+function untell(d){db.unsaid=(db.unsaid||[]).filter(x=>x.id!==d.id);if(d.out)db.unsaid.push({id:d.id,project:d.project,question:d.question,rev:now()})}
+const toggle=id=>change(()=>{const it=find(id);it.done=!it.done;it.touch=Date.now();it.checked=it.rev=now();if(it.done)count1(it)});
+// Mudar de projeto também é correção: a Central aprende.
+function taught(it,to){db.mind=Organiza.correct(db.mind,{raw:it.raw||it.text,project:it.project,kind:it.kind},{project:to},{projects:db.projects,items:db.items.filter(x=>x!==it)});wise=null}
 const acts={
  open(id){const d=question(id);begin(d?askPage(id,d.answer&&db.drafts[id]):{type:'item',id})},
  toggle(id,b){
@@ -1607,15 +2074,15 @@ const acts={
  choose(id){const p=last();buzz(8);p.choice=id;p.typing=id==='other';render()},
  // Resposta direto no cartão da tela inicial.
  quick(id,b){
- const text=b.dataset.text,next=following(id);if(!question(id)||!change(()=>{const d=question(id);d.answer=text;d.rev=now()}))return;
+ const text=b.dataset.text,next=following(id);if(!question(id)||!change(()=>{const d=question(id);db.unsaid=(db.unsaid||[]).filter(x=>x.id!==id);d.answer=text;d.rev=now()}))return;
  look.card=next?next.id:'';sent='d'+id;buzz(12);render();
- toast('Resposta guardada: '+text,()=>{if(question(id)&&change(()=>{const d=question(id);d.answer='';d.rev=now()})){look.card=id;render()}});
+ toast('Resposta guardada: '+text,()=>{if(question(id)&&change(()=>{const d=question(id);untell(d);d.answer='';d.rev=now()})){look.card=id;render()}});
  },
  turn(id){const next=following(id);if(next)look.card=next.id;render()},
  card(id){const d=waiting().find(x=>x.project===id);if(d){look.card=d.id;render()}},
  answer(){
  const p=last(),id=p.id,text=p.choice==='other'?(p.text||'').trim():p.choice;if(!text||text.length>limits.answer)return;
- if(!change(()=>{const d=question(id);delete db.drafts[id];if(d.answer!==text){d.answer=text;d.rev=now()}}))return;
+ if(!change(()=>{const d=question(id);delete db.drafts[id];if(d.answer!==text){db.unsaid=(db.unsaid||[]).filter(x=>x.id!==id);d.answer=text;d.rev=now()}}))return;
  const next=following(id),here=next&&next.project===question(id).project,from=p.from;
  buzz(12);pages[pages.length-1]={...(here?askPage(next.id):{type:'ask',id}),from};render(here?'next':'');
  },
@@ -1625,11 +2092,11 @@ const acts={
  unsay(id){
  const q=question(id);if(!q)return;
  const old=q.answer,gone=q.out===q.rev;
- if(!change(()=>{const d=question(id);d.answer='';d.rev=now()}))return;
+ if(!change(()=>{const d=question(id);untell(d);d.answer='';d.rev=now()}))return;
  pages[pages.length-1]=askPage(id);render();
  toast(gone?'Resposta retirada daqui. Se o PC já recebeu, mude lá também.':'Resposta retirada',()=>{if(question(id)&&change(()=>{const d=question(id);d.answer=old;d.rev=now()})){if(last()&&last().type==='ask')pages[pages.length-1]=askPage(id);render()}});
  },
- new(id){const r=Object.keys(db.drafts).find(k=>db.drafts[k].fresh);begin(writePage(r||newId(),look.tab==='notes'&&!id?look.kind||'note':'task',id||look.tab==='tasks'&&look.project||'pc'))},
+ new(id){const r=Object.keys(db.drafts).find(k=>db.drafts[k].fresh);begin(r&&!db.drafts[r].cast?writePage(r):castPage(r||newId(),id||look.tab==='tasks'&&look.project||'pc'))},
  edit(id){go(writePage(id))},
  kind(id){flip('kind',id)},
  save(){
@@ -1637,8 +2104,8 @@ const acts={
  const old=find(p.id);
  if(!change(()=>{
  delete db.drafts[p.id];const it=find(p.id);
- if(!it)db.items.unshift({id:p.id,kind:p.kind,text,project:p.project,done:false,rev:now()});
- else if(it.text!==text||it.project!==p.project){it.text=text;it.project=p.project;it.edit=it.rev=now()}
+ if(!it)db.items.unshift({id:p.id,kind:p.kind,text,project:p.project,done:false,rev:now(),born:Date.now(),touch:Date.now()});
+ else if(it.text!==text||it.project!==p.project){if(it.project!==p.project)taught(it,p.project);it.text=text;it.project=p.project;it.touch=Date.now();it.edit=it.rev=now()}
  }))return;
  buzz(12);toast(kinds[p.kind]+(old?' alterada':p.kind==='prompt'?' guardada':' salva'));
  // O que é novo cai no lugar dele: na linha, se ela está à vista, ou na parte onde vai ficar.
@@ -1651,15 +2118,15 @@ const acts={
  },
  menu(id){
  const it=find(id);if(!it)return;
-sheet('Opções',card(item('pin','pin',it.pin?'Soltar do início':'Fixar no início','',{id})+(it.pc?'':item('move','folder','Mudar de projeto','',{id})+item('remove','trash','Excluir do celular','',{id,look:'danger'}))));
+sheet('Opções',card((it.kind==='task'&&!it.done?item('urgent','warn',it.urg>0?'Tirar a urgência':'Marcar como urgente','',{id}):'')+item('pin','pin',it.pin?'Soltar do início':'Fixar no início','',{id})+(it.pc?'':item('move','folder','Mudar de projeto','',{id})+item('remove','trash',db.link?'Excluir':'Excluir do celular',db.link?'Some do PC também, onde fica guardado por 30 dias':'',{id,look:'danger'}))));
  },
  pin(id){shut();if(!find(id))return;if(change(()=>{const it=find(id);it.pin=!it.pin}))toast(find(id).pin?'Fixado no início':'Solto do início');render()},
- move(id){const cur=find(id);if(!cur)return;choosing={now:cur.project,set(to){const it=find(id);if(it&&it.project!==to)change(()=>{it.project=to;it.edit=it.rev=now()});render()}};projectSheet()},
+ move(id){const cur=find(id);if(!cur)return;choosing={now:cur.project,set(to){const it=find(id);if(it&&it.project!==to)change(()=>{const it=find(id);taught(it,to);it.project=to;it.ask=(it.ask||[]).filter(d=>d.ask!=='project');it.touch=Date.now();it.edit=it.rev=now()});render()}};projectSheet()},
  remove(id){
  shut();const at=db.items.findIndex(x=>x.id===id),it=db.items[at],draft=db.drafts[id];if(!it)return;
- if(!change(()=>{db.items.splice(at,1);db.gone=[id,...db.gone].slice(0,1000);delete db.drafts[id]}))return;
+ if(!change(()=>discard(find(id))))return;
  pages=pages.filter(p=>p.id!==id);render('back');
- toast('Excluído do celular',()=>{change(()=>{db.items.splice(at,0,it);db.gone=db.gone.filter(x=>x!==id);if(draft)db.drafts[id]=draft});render()});
+ toast(db.link?'Excluído':'Excluído do celular',()=>{change(()=>{if((db.lost||[]).some(x=>x.id===id))bump(it);db.items.splice(at,0,it);db.gone=db.gone.filter(x=>x!==id);db.lost=(db.lost||[]).filter(x=>x.id!==id);if(draft)db.drafts[id]=draft});render()});
  },
  tab(id){
  if(hung.slip)clearSlip();
@@ -1719,9 +2186,7 @@ function write(name,raw,share){
 }
 function send(items,share){
  if(!items.length)return;
- const pack={format:'central.v1',origin:'android',version:62,at:new Date(Math.max(Date.now(),db.clock||0)).toISOString().slice(0,19),items:[],states:[],answers:[]};
- // A versão anterior do PC só entende tarefa, nota, pergunta e conclusão de tarefa que nasceu lá.
- for(const x of items)pack[x.kind==='answer'?'answers':x.kind==='reopen'||x.id.startsWith('mob:')?'states':'items'].push(x);
+ const pack=parcel(items);
  leave(items.map(x=>({id:x.id,kind:x.kind,rev:x.rev})));
  if(!write('Central-Celular',JSON.stringify(pack),share))return;
  // Dá para desistir no seletor de arquivos e na lista de envio. O Android avisa quando o arquivo saiu daqui.
@@ -1734,9 +2199,104 @@ function saved(){
  change(()=>{const at=Date.now();db.leaving=null;for(const x of items){const it=source(x);if(!it)continue;it.out=x.rev;it.outAt=at;if(x.kind!=='answer')it.sent=true}});
  pages=[];render('back');
 }
+// Atualização sozinha com o PC. Leva e traz os mesmos pacotes do arquivo, por uma pasta do Drive que a pessoa aponta uma vez.
+// Cada arquivo tem um dono só e nome novo a cada envio: ninguém grava por cima de ninguém. O que o PC não confirmou vai de
+// novo no próximo, então arquivo perdido, repetido ou fora de ordem não tira nem duplica nada.
+const live=()=>!!(native&&native.push&&db.link);
+let shipping=0,asking=0,shelf=null,later=0;
+// O que vai: tudo o que o PC ainda não confirmou.
+function parcel(items){
+ const pack={format:'central.v1',origin:'android',version:62,at:new Date(Math.max(Date.now(),db.clock||0)).toISOString().slice(0,19),items:[],states:[],answers:[]};
+ // A versão anterior do PC só entende tarefa, nota, pergunta e conclusão de tarefa que nasceu lá.
+ for(const x of items)pack[x.kind==='answer'?'answers':x.kind==='reopen'||x.id.startsWith('mob:')?'states':'items'].push(x);
+ return pack;
+}
+const owed=list=>(list||[]).filter(x=>(db.got[x.id]||0)<x.rev);
+const untold=x=>!!(db.link&&x.pc&&x.tag&&(db.got['tag:'+x.id]||0)<x.tag);
+const tags=()=>db.items.filter(untold).map(x=>({id:x.id,rev:x.tag,due:x.due||'',time:x.time||'',urg:x.urg||0}));
+function ship(){
+ clearTimeout(later);later=0;if(!live()||shipping)return;
+ const items=outbound(),pack=parcel(items),l=db.link;pack.gone=owed(db.lost);pack.unsaid=owed(db.unsaid);pack.tags=tags();
+ const mark=JSON.stringify([pack.items,pack.states,pack.answers,pack.gone,pack.unsaid,pack.tags]);
+ if(mark==='[[],[],[],[],[],[]]'){if(l.fail){l.fail='';persist(true);home()}return}
+ // Igual ao que já foi, só vai de novo se o PC passou meio dia sem confirmar.
+ if(l.mark===sum(mark)&&!l.fail&&Date.now()-(l.sentAt||0)<432e5)return;
+ pack.mind=db.mind||undefined;pack.from=l.me;pack.name=l.phone||'Celular';pack.seq=now();
+ const raw=JSON.stringify(pack);if(new Blob([raw]).size>1950000){l.fail='size';persist(true);return home()}
+ l.going={mark:sum(mark),items:items.map(x=>({id:x.id,kind:x.kind,rev:x.rev}))};persist(true);
+ shipping=Date.now();native.push('celular-'+l.me+'-'+String(pack.seq).padStart(15,'0')+'.json',raw);
+}
+// Impressão curta de um texto, só para saber se mudou.
+const sum=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=a*33^c;b=b*31^c}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length.toString(36)};
+function pushed(r){
+ shipping=0;const l=db.link;if(!l)return;const went=l.going;
+ change(()=>{
+  const l=db.link;l.going=null;
+  if(!r.ok){l.fail=r.why||'net';l.failAt=l.failAt||Date.now();return}
+  l.fail='';l.failAt=0;l.sentAt=Date.now();if(!went)return;l.mark=went.mark;
+  for(const x of went.items){const it=source(x);if(!it)continue;it.out=x.rev;it.outAt=l.sentAt;if(x.kind!=='answer')it.sent=true}
+ });
+ home();if(r.ok)soon(300);else later=setTimeout(ship,6e4);
+}
+// Espera o tempo do Desfazer antes de levar.
+function soon(ms){if(!live())return;clearTimeout(later);later=setTimeout(ship,ms===undefined?6500:ms)}
+function look4(){if(!live()||asking&&Date.now()-asking<6e4)return;asking=Date.now();native.pull(db.link.last||'')}
+// O nome do arquivo traz a ordem. Só entra o que é mais novo que o último.
+function pulled(r){
+ asking=0;const l=db.link;if(!l)return;
+ if(!r.ok){if(r.why!==l.deaf){change(()=>{db.link.deaf=r.why||'net'});home();if(last()&&last().type==='swap')render()}return}
+ if(l.deaf)change(()=>{db.link.deaf=''});
+ if(!r.raw){if(last()&&last().type==='swap')render();return}
+ shelf=r;settleIn();
+}
+// Ninguém tira da mão da pessoa o que ela está escrevendo, escolhendo ou arrastando: o que chegou espera ela terminar.
+const hands=()=>$('sheet').open||slide||pull||last()&&(['write','cast','carry'].includes(last().type)||last().type==='ask'&&(last().choice==='other'||last().redo));
+function settleIn(){
+ if(!shelf||hands())return;const r=shelf;shelf=null;let p;
+ try{p=digest(JSON.parse(r.raw.replace(/^\uFEFF/,'')));if(p.pack.origin!=='pc')throw Error()}catch(e){return change(()=>{db.link.deaf='odd'})}
+ if(p.pack.seq&&p.pack.seq<=(db.link.seq||0)){change(()=>{db.link.last=r.name});return}
+ if(native.guard)native.guard(JSON.stringify(db));
+ const was=waiting().length;
+ if(!change(()=>{const l=db.link;aback(p.pack,p.got);merge(p.pack,p.projects,p.tasks,p.mine,p.asked,p.got);l.last=r.name;l.seq=p.pack.seq||0;l.at=Date.now();l.pc=p.pack.name||l.pc;if(p.pack.mind)db.peer=p.pack.mind}))return;
+ wise=null;render();const more=waiting().length-was;
+ if(more>0&&!last())toast(more===1?'Chegou uma pergunta do PC':'Chegaram '+more+' perguntas do PC');
+ soon(300);
+}
+// O relógio daqui passa a andar na frente do que chegou. Apagado aqui e mudado no PC depois: volta para a lista.
+function aback(pack,got){
+ db.clock=Math.max(db.clock||0,pack.seq||0);const back=pack.back||[];if(!back.length)return;
+ const seen=new Map(got.map(r=>[r.id,r.rev])),going=new Set((db.lost||[]).filter(x=>(seen.get(x.id)||0)<x.rev).map(x=>x.id));
+ db.gone=db.gone.filter(id=>!back.includes(id)||going.has(id));
+}
+function linkedUp(r){
+ if(!r.ok){if(r.why==='cancel')return;tell(r.why==='wrong'?'Não é esta pasta':'Não deu para ligar',r.why==='wrong'?'Abra a pasta “Central - Celular e PC”, que a Central do PC criou no seu Google Drive. Se você tem mais de uma conta, confira se é a mesma do PC.':r.why==='readonly'?'O Drive só deixou ler esta pasta. Escolha a que está na sua própria conta.':'O Drive não respondeu. Tente de novo com internet.');return}
+ change(()=>{db.link={me:db.link&&db.link.me||newId().slice(0,8),phone:r.phone||'Celular',on:Date.now(),mode:r.mode||'tree'}});
+ pages=[];go({type:'swap'});toast('Ligado. Daqui em diante é sozinho');look4();soon(0);
+}
+// O que a pessoa vê num relance.
+function health(){
+ const l=db.link;if(!l)return {k:'off',t:'Desligado'};
+ const n=outbound().length+owed(db.lost).length+owed(db.unsaid).length,at=t=>stamp(t);
+ if(l.fail==='perm'||l.deaf==='perm')return {k:'bad',t:'A ligação com o Drive caiu',s:'O Android tirou a permissão da pasta. O que você fez está guardado. Ligue de novo.'};
+ if(l.fail==='size')return {k:'bad',t:'Tem coisa demais para um envio',s:'Leve uma parte por arquivo, logo abaixo.'};
+ if(l.fail)return {k:'wait',t:label(n,'item espera','itens esperam')+' a internet',s:'Desde '+at(l.failAt)+'. Vai sozinho quando ela voltar.'};
+ if(!l.at)return {k:'wait',t:'Esperando o PC',s:'Abra a Central no computador. O primeiro arquivo chega sozinho.'};
+ if(l.deaf&&Date.now()-l.at>36e5)return {k:'wait',t:'Sem notícia do PC desde '+at(l.at),s:l.deaf==='odd'?'Chegou um arquivo que não abriu. Nada mudou aqui, e o próximo corrige.':'O Drive não respondeu agora. Tento de novo sozinho.'};
+ if(n&&l.sentAt&&Date.now()-l.sentAt>864e5)return {k:'wait',t:'O PC ainda não buscou '+label(n,'item','itens'),s:'Foi em '+at(l.sentAt)+'. Ele busca quando a Central do computador abrir.'};
+ return {k:'ok',t:n?'Enviado. O PC confirma sozinho':'Em dia com o PC',s:'Última troca: '+at(Math.max(l.at,l.sentAt||0))+(l.pc?', com '+esc(l.pc):'')+'.'};
+}
+
 const text=(v,max)=>typeof v==='string'&&v.trim()!==''&&v.length<=max;
 function rows(list,max,test){if(!Array.isArray(list)||list.length>max||!list.every(x=>x&&typeof x==='object'&&test(x)))throw Error();return list}
 function landed(msg){pages=[];look={...look,tab:'home',project:'',seek:null};render('back');fresh();toast(msg)}
+// Confere e separa o que veio no arquivo. Qualquer coisa fora do lugar recusa o arquivo inteiro.
+function digest(pack){
+ const item=x=>text(x.id,110)&&text(x.project,100)&&text(x.text,4000);
+ return {pack,projects:rows(pack.projects,500,x=>text(x.id,100)&&text(x.name,200)).map(p=>({id:p.id,name:p.name})),
+ tasks:rows(pack.items,1500,item).filter(x=>x.kind==='task'),mine:rows(pack.mine||[],1500,item),
+ asked:rows(pack.decisions||[],1000,x=>text(x.id,110)&&text(x.project,100)&&text(x.question,1000)),
+ got:rows(pack.got||[],3000,x=>text(x.id,115)&&Number.isFinite(x.rev))};
+}
 function receive(raw){
  let pack,projects,tasks,mine,asked,got;
  try{
@@ -1746,12 +2306,7 @@ function receive(raw){
  // A 6.1 não fazia cópia. O arquivo que ela levava ao PC traz os itens para a Central nova.
  if(pack.origin==='android'&&!pack.version&&pack.items.length)return restore({db:{projects:[],items:pack.items.map(x=>{const end=x.kind==='finish';return {id:x.id,project:x.project,text:x.text,kind:end?'task':x.kind,...(end?{pc:true}:{}),done:end,rev:1,sent:true}})}});
  if(pack.origin!=='pc')throw Error();
- const item=x=>text(x.id,110)&&text(x.project,100)&&text(x.text,4000);
- projects=rows(pack.projects,500,x=>text(x.id,100)&&text(x.name,200)).map(p=>({id:p.id,name:p.name}));
- tasks=rows(pack.items,1500,item).filter(x=>x.kind==='task');
- mine=rows(pack.mine||[],1500,item);
- asked=rows(pack.decisions||[],1000,x=>text(x.id,110)&&text(x.project,100)&&text(x.question,1000));
- got=rows(pack.got||[],3000,x=>text(x.id,110)&&Number.isFinite(x.rev));
+ ({projects,tasks,mine,asked,got}=digest(pack));
  }catch{
  if(pack&&pack.origin==='android')tell('Este arquivo saiu do celular','Abra-o no PC, na Central, em Celular.');
  else tell('Arquivo não reconhecido','Use o arquivo que a Central salva no PC, em Celular, ou uma cópia feita aqui.');
@@ -1771,8 +2326,11 @@ function merge(pack,projects,tasks,mine,asked,got){
  if(pack.at)db.pcAt=pack.at;
  for(const t of tasks){
  const x=db.items.find(i=>i.pc&&i.id===t.id);
- if(!x){db.items.push({id:t.id,project:t.project,text:t.text,kind:'task',pc:true,done:false,rev:0});continue}
+ if(!x){db.items.push({id:t.id,project:t.project,text:t.text,kind:'task',pc:true,done:false,rev:0,born:Date.now(),...(t.tag?{due:t.due||'',time:t.time||'',urg:t.urg||0,tag:t.tag}:{})});continue}
+ if(x.text!==t.text)x.touch=Date.now();
  x.text=t.text;x.project=t.project;
+ // Prazo mudado nos dois lados: vale o mais novo.
+ if(t.tag>(x.tag||0)){x.due=t.due||'';x.time=t.time||'';x.urg=t.urg||0;x.tag=t.tag}
  // O PC recebeu a conclusão e mesmo assim lista a tarefa: ela foi reaberta lá.
  if(full&&x.done&&delivered(x))x.done=false;
  }
@@ -1780,16 +2338,17 @@ function merge(pack,projects,tasks,mine,asked,got){
  const here=new Map(mine.map(x=>[x.id,x]));
  for(const x of db.items){
  const m=!x.pc&&here.get(x.id);
- if(m&&(delivered(x)||x.rev===1&&m.text===x.text)){x.text=m.text;x.project=m.project;x.done=!!m.done;db.got[x.id]=x.rev}
+ if(m&&(delivered(x)||x.rev===1&&m.text===x.text)){if(x.text!==m.text||x.done!==!!m.done)x.touch=Date.now();x.text=m.text;x.project=m.project;x.done=!!m.done;if(m.due!==undefined){x.due=m.due;x.time=m.time||'';x.urg=m.urg||0}db.got[x.id]=x.rev}
  }
  // Sai o que foi concluído ou apagado no PC. O que falta levar fica, e as últimas concluídas também.
  const recent=new Set(db.items.filter(x=>x.done).sort((a,b)=>b.rev-a.rev).slice(0,100));
- db.items=db.items.filter(x=>x.kind!=='task'||pending(x)||(x.pc?open.has(x.id):here.has(x.id)||!delivered(x))||recent.has(x));
- for(const m of mine)if(!m.done&&!find(m.id)&&!db.gone.includes(m.id))db.items.push({id:m.id,project:m.project,text:m.text,kind:'task',done:false,rev:db.got[m.id]||0,sent:true});
+ db.items=db.items.filter(x=>x.kind!=='task'||pending(x)||untold(x)||(x.pc?open.has(x.id):here.has(x.id)||!delivered(x))||recent.has(x));
+ for(const m of mine)if(!m.done&&!find(m.id)&&!db.gone.includes(m.id))db.items.push({id:m.id,project:m.project,text:m.text,kind:'task',done:false,rev:db.got[m.id]||0,sent:true,born:Date.now(),...(m.due?{due:m.due,time:m.time||''}:{}),...(m.tag?{tag:m.tag}:{}),...(m.urg?{urg:m.urg}:{})});
  const answered=new Map(db.decisions.filter(d=>d.answer&&!delivered(d)).map(d=>[d.id,d]));
  db.decisions=asked.map(d=>{const a=answered.get(d.id);return {id:d.id,project:d.project,question:d.question,asked:d.asked,yesno:!!d.yesno,...(a?{answer:a.answer,rev:a.rev,out:a.out,outAt:a.outAt}:{})}});
  for(const d of answered.values())if(!db.decisions.some(x=>x.id===d.id))db.decisions.push(d);
  }
+ if(known){db.lost=owed(db.lost);db.unsaid=owed(db.unsaid)}
  // Texto que você escrevia em algo que saiu da lista vira nota.
  let saved=0;
  for(const id of Object.keys(db.drafts)){
@@ -1854,11 +2413,12 @@ document.addEventListener('click',e=>{
  if(hitSun)return acts.aspect();return}
  if(!b||b.disabled)return;
  const act=b.dataset.do,again=act===tap.act&&e.timeStamp-tap.at<600;tap={act,at:e.timeStamp};
- if(again&&['answer','quick','send','copy','damaged','load'].includes(act))return;
+ if(again&&['stow','solve','link1','link2','answer','quick','send','copy','damaged','load'].includes(act))return;
  touched=e.detail?e.clientX:null;born(b);acts[act](b.dataset.id,b);origin=null;
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='words')typed();
+ if(e.target.id==='words'){if(last().type==='cast')cast();else typed()}
+ if(e.target.id==='theday'&&e.target.value.length===10)acts.day(e.target.value);
  if(e.target.id==='seek'){look.seek=e.target.value;most=80;draw();$('screen').scrollTop=0}
  if(e.target.id==='find'){
  const q=plain(e.target.value.trim());
@@ -2142,6 +2702,179 @@ document.addEventListener('pointerup',e=>letGo(e,false));
 document.addEventListener('pointercancel',e=>letGo(e,true));
 // O teclado abriu: o que está sendo escrito continua à vista.
 window.addEventListener('resize',()=>{span();lines();const e=document.activeElement;if(e&&e.id==='words')(e.closest('.paper')||e).scrollIntoView({block:'nearest'});rest();if(slide)slide.seg=null;level();if($('tabs')){mooring.at=-1;moor(look.tab)}for(const x of scenes.values())if(x.on)show(x);gather()});
+// Uma caixa só: a pessoa joga do jeito que vier e a Central separa, põe no lugar e mostra o que decidiu.
+let wise=null;
+function knowing(){
+ if(!wise||wise.of!==db.items||wise.n!==db.items.length||wise.p!==db.projects)wise={of:db.items,n:db.items.length,p:db.projects,know:Organiza.learn(db.projects,db.items,blend())};
+ return wise.know;
+}
+// O que foi ensinado aqui e no PC, somado.
+function blend(){
+ const out={words:{},kinds:{}};
+ for(const m of [db.peer,db.mind])if(m){Object.assign(out.kinds,m.kinds);for(const w of Object.keys(m.words||{})){const o=out.words[w]=out.words[w]||{};for(const id of Object.keys(m.words[w]))o[id]=(o[id]||0)+m.words[w][id]}}
+ return out;
+}
+const scope=()=>({now:Date.now(),projects:db.projects,items:db.items,mind:blend(),know:knowing()});
+function sift(p){
+ const text=p.text||'';p.list=text.trim()?Organiza.organize(text,scope()):[];
+ for(const x of p.list){
+  x.first={project:x.project,kind:x.kind};
+  if(x.project==='pc'&&p.project&&p.project!=='pc'&&x.kind!=='did')x.project=p.project;
+  const f=p.fix[x.raw];if(f){Object.assign(x,f);if(f.project!==undefined)x.doubts=x.doubts.filter(d=>d.ask!=='project');if(f.due!==undefined)x.doubts=x.doubts.filter(d=>d.ask!=='when')}
+ }
+}
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+function dayText(day,time){
+ const n=Organiza.gap(day,Date.now()),d=new Date(+day.slice(0,4),day.slice(5,7)-1,+day.slice(8)),dm=day.slice(8)+'/'+day.slice(5,7);
+ return (n===0?'hoje':n===1?'amanhã':n===-1?'ontem':n>1&&n<7?WD[d.getDay()]+', '+dm:dm)+(time?' às '+time:'');
+}
+const due=x=>x.done?null:Organiza.dueOf(x,Date.now());
+const dueText=x=>{const d=due(x);if(!d)return '';const n=Organiza.gap(d.day,Date.now()),t=dayText(d.day,d.time);return n<=0?'<em>'+(n<0?'venceu '+t:t)+'</em>':t};
+const kindName={task:'Tarefa',note:'Nota',prompt:'Para a IA',decided:'Decisão tomada',did:'Já feito'};
+const tag=(act,i,icon,name,on)=>'<button class="tag'+(on?' on':'')+'" data-do="tune" data-id="'+i+':'+act+'">'+icon+'<span>'+name+'</span></button>';
+function haul(p){
+ if(!p.list.length)return '<p class="note lone">Uma coisa ou dez, com vírgula, em lista ou ditado pelo teclado. A Central separa e põe cada uma no lugar.</p>';
+ return p.list.map((x,i)=>{
+  const old=x.same&&find(x.same),fold=old&&x.kind!=='did'&&!x.twice;
+  return '<div class="fish '+hue(x.project)+'" data-k="h'+i+'"><p class="t">'+esc(x.text)+'</p>'+
+  (x.kind==='did'&&old?'<p class="say">Vai concluir “'+esc(old.text)+'”</p><div class="tags">'+tag('only',i,ico('note'),'Não, só anotar')+'</div>':
+  fold?'<p class="say">Já está na lista'+(x.due&&x.due!==old.due?'. Ganha o prazo: '+dayText(x.due,x.time):'')+'</p><div class="tags">'+tag('twice',i,ico('plus'),'Guardar outra')+'</div>':
+  '<div class="tags">'+tag('project',i,dot(x.project),esc(titleOf(x.project))+(x.doubts.some(d=>d.ask==='project')?'?':''))+tag('kind',i,ico(x.kind==='decided'?'check':x.kind),kindName[x.kind])+
+  (x.kind==='task'?tag('due',i,ico('clock'),x.due?dayText(x.due,x.time)+(x.doubts.some(d=>d.ask==='when')?'?':''):'Sem prazo',x.due&&Organiza.gap(x.due,Date.now())<=0)+(x.urg?tag('urg',i,ico(x.urg>0?'warn':'free'),x.urg>0?'Urgente':'Sem pressa',x.urg>0):tag('urg',i,ico('flag'),'Urgente?')):'')+'</div>')+'</div>';
+ }).join('');
+}
+function relist(){
+ const p=last(),box=$('haul');if(!box)return;const before=marks(box);box.innerHTML=haul(p);settle(box,before);
+ const n=p.list.length;$('save').textContent=n>1?'Guardar '+n:'Guardar';$('save').disabled=!n;$('drop').hidden=!db.drafts[p.id];
+}
+function cast(){
+ const p=last(),text=p.text=$('words').value;
+ if(text.trim())db.drafts[p.id]={kind:'note',text,project:p.project,fresh:true,cast:true};else delete db.drafts[p.id];
+ persist(true);sift(p);
+ const el=$('words');el.style.height='auto';el.style.height=Math.min(el.scrollHeight,window.innerHeight*.42)+'px';relist();
+}
+function castPage(id,project){const r=db.drafts[id];return {type:'cast',id,project:r?r.project:project,text:r?r.text:'',list:[],fix:{}}}
+function stow(){
+ const p=last(),made=[],undone=[];sift(p);if(!p.list.length)return;
+ if(!change(()=>{
+  delete db.drafts[p.id];
+  for(const x of p.list.slice().reverse()){
+   const old=x.same&&find(x.same),f=p.fix[x.raw];
+   if(f){const to={};if(f.project!==undefined&&f.project!==x.first.project)to.project=f.project;if(f.kind&&f.kind!==x.first.kind&&f.kind!=='did')to.kind=f.kind;if(Object.keys(to).length)db.mind=Organiza.correct(db.mind,{raw:x.raw,project:x.first.project,kind:x.first.kind},to,{projects:db.projects,items:db.items})}
+   if(x.kind==='did'&&old){undone.push([old.id,{done:old.done}]);old.done=true;old.touch=Date.now();old.checked=old.rev=now();count1(old);continue}
+   if(old&&!x.twice){if(x.due&&x.due!==old.due||x.urg&&!old.urg){undone.push([old.id,{due:old.due,time:old.time,urg:old.urg}]);if(x.due){old.due=x.due;old.time=x.time}old.urg=old.urg||x.urg;retag(old)}continue}
+   const it={id:x===p.list[0]?p.id:newId(),kind:x.kind==='decided'?'note':x.kind,text:x.kind==='task'&&x.text.length>limits.task?x.raw:x.text,project:x.project,done:false,rev:now(),born:Date.now(),touch:Date.now()};
+   if(it.kind==='task'&&it.text.length>limits.task)it.kind='note';
+   if(x.kind==='decided')it.decided=true;
+   if(it.kind==='task'){if(x.due){it.due=x.due;it.time=x.time}if(x.urg)it.urg=x.urg}
+   if(it.kind==='prompt'&&it.text.length>limits.prompt)it.kind='note';
+   // Texto comprido demais para o PC vira notas em sequência, sem cortar nada.
+   for(let i=Math.ceil(it.text.length/limits.note)-1;i>0;i--){const id=newId();db.items.unshift({...it,id,text:it.text.slice(i*limits.note,(i+1)*limits.note),rev:now()});made.push(id)}
+   it.text=it.text.slice(0,limits.note);
+   if(x.raw!==it.text&&x.raw.length<=limits.note)it.raw=x.raw;
+   if(x.doubts.length)it.ask=x.doubts;
+   db.items.unshift(it);made.push(it.id);
+  }
+ }))return;
+ wise=null;buzz(12);const n=made.length+undone.length,ask=made.filter(id=>find(id).ask).length;
+ toast(n<1?'Já estava tudo na lista':(n===1&&made.length?kinds[find(made[0]).kind]+' guardada':label(n,'item no lugar','itens no lugar'))+(ask?'. '+label(ask,'dúvida','dúvidas')+' para depois':''),n?()=>{
+  change(()=>{for(const id of made){const it=find(id);if(it)discard(it)}for(const [id,was] of undone){const it=find(id);if(it){Object.assign(it,was);if(was.done===false){bump(it);it.checked=it.rev}else retag(it)}}db.drafts[p.id]={kind:'note',text:p.text,project:p.project,fresh:true,cast:true}});render();
+ }:undefined);
+ if(made.length)p.goal=()=>{const it=find(made[0]);if(!it)return null;const el=[...$('deck').querySelectorAll('[data-k]')].find(x=>x.dataset.k===(it.kind==='task'?'r':'t')+it.id),b=el&&el.getBoundingClientRect();if(b&&inView(b)&&b.top<window.innerHeight-90)return b;const tab=$('tabs').querySelector('[data-id="'+(it.kind==='task'?'tasks':'notes')+'"]');setTimeout(()=>bump(tab),300);return tab.getBoundingClientRect()};
+ back();
+}
+// Prazo e urgência têm a própria data de mudança, à parte do texto.
+function retag(x){x.touch=Date.now();x.tag=now();if(!x.pc)bump(x)}
+// Muda a versão sem dizer que o texto mudou: quem corrigiu o texto no PC não perde a correção.
+function bump(x){if(!x.edit&&!x.checked&&!x.first)x.first=x.rev;x.rev=now()}
+// Tirar um item: se o PC já o conhece, ele precisa saber.
+function discard(it){db.items=db.items.filter(x=>x!==it);db.gone=[it.id,...db.gone].slice(0,1000);delete db.drafts[it.id];if(it.sent||db.got[it.id])db.lost=[...(db.lost||[]).filter(x=>x.id!==it.id),{id:it.id,rev:now()}].slice(-1000)}
+// O que costuma ser feito em cada parte do dia. Pesa pouco e só depois de seis tarefas.
+function count1(x){if(x.project==='pc')return;const h=db.habits=db.habits||{},p=Organiza.part(Date.now()),o=h[p]=h[p]||{};o[x.project]=(o[x.project]||0)+1;const n=Object.keys(o).reduce((a,k)=>a+o[k],0);if(n>60)for(const k of Object.keys(o))o[k]*=.5}
+const ahead=max=>Organiza.start(db.items.filter(x=>x.kind==='task'),[],{now:Date.now(),projects:db.projects,habits:db.habits,max:max||3});
+// As dúvidas moram num lugar só. Sem resposta, vale o palpite.
+function doubts(){
+ const out=[];
+ for(const x of db.items){
+  if(x.done)continue;
+  for(const d of x.ask||[])if(d.ask!=='same'||find(d.id)&&!find(d.id).done)out.push({x,d});
+  const w=x.kind==='task'&&due(x);if(w&&Organiza.gap(w.day,Date.now())<-7&&x.kept!==w.day)out.push({x,d:{ask:'still',day:w.day}});
+ }
+ return out;
+}
+function doubtCard({x,d},i){
+ const opt=(v,name,main)=>'<button class="do'+(main?' main':'')+'" data-do="solve" data-id="'+esc(x.id)+'" data-text="'+esc(d.ask+'|'+v)+'">'+name+'</button>',other=d.ask==='same'&&find(d.id);
+ const [ask,body]=d.ask==='project'?['De onde é?',d.options.slice(0,3).map(id=>opt(id,dot(id)+esc(titleOf(id)),id===x.project)).join('')+opt('?','Outro…')]:
+ d.ask==='when'?['Para quando?',d.options.map(v=>opt(v,dayText(v,x.time),v===x.due)).join('')+opt('','Sem prazo')]:
+ d.ask==='same'?['É a mesma que “'+esc(other.text)+'”?',opt('yes','É a mesma','main')+opt('no','São duas')]:
+ ['O prazo passou em '+dayText(d.day)+'. Ainda vale?',opt('done','Já fiz')+opt('today','É para hoje','main')+opt('none','Vale, sem prazo')+opt('drop','Não vale mais')];
+ return '<div class="fish doubt '+hue(x.project)+'" data-k="q'+esc(x.id)+d.ask+'"><p class="t">'+esc(x.text)+'</p>'+(x.raw&&x.raw!==x.text?'<p class="say">Você escreveu: '+esc(x.raw)+'</p>':'')+'<h3>'+ask+'</h3><div class="answers">'+body+'</div></div>';
+}
+Object.assign(views,{
+ cast(p){
+  sift(p);
+  return bar('Joga aqui','','<button class="link" id="drop" data-do="drop" hidden>Descartar</button>','close')+'<main>'+crown('<div class="paper cast"><textarea id="words" rows="2" placeholder="Ligar pro contador amanhã, revisar a capa, comprar café…" aria-label="O que você tem para fazer ou lembrar"></textarea></div>')+
+  '<div class="under"><div id="haul" aria-live="polite">'+haul(p)+'</div></div></main><div class="dock"><button class="do main wide" id="save" data-do="stow" disabled>Guardar</button></div>';
+ },
+ doubts(){
+  const all=doubts();
+  return bar('Dúvidas',all.length?label(all.length,'para você','para você'):'Nenhuma')+'<main>'+crown('<h1 class="big">Só você sabe</h1><p>Sem resposta, fica valendo o palpite marcado.</p>')+'<div class="under">'+(all.length?all.slice(0,40).map(doubtCard).join(''):zero('calm','Nada para tirar a limpo.'))+'</div></main>';
+ }
+});
+Object.assign(acts,{
+ stow,
+ doubts(){go({type:'doubts'})},
+ tune(key){
+  const p=last(),i=+key.split(':')[0],what=key.split(':')[1],x=p.list[i];if(!x)return;
+  const set=f=>{p.fix[x.raw]={...(p.fix[x.raw]||{}),...f};sift(p);relist()};
+  if(what==='twice')return set({twice:true});
+  if(what==='only')return set({kind:'note',same:''});
+  if(what==='urg')return set({urg:x.urg>0?-1:x.urg<0?0:1});
+  if(what==='project'){choosing={now:x.project,set(id){set({project:id})}};return projectSheet()}
+  if(what==='kind'){picking=set;return sheet('O que é isto?',card(['task','note','prompt','decided'].map(k=>item('sort1',k==='decided'?'check':k,kindName[k],{task:'Algo para fazer',note:'Para lembrar',prompt:'Vai como rascunho para o PC',decided:'Guarda no projeto o que ficou decidido'}[k],{id:k,on:x.kind===k})).join('')))}
+  picking=f=>set(f);daySheet(x.due,x.time);
+ },
+ sort1(k){shut();if(picking)picking({kind:k});picking=null},
+ day(v){shut();if(picking)picking({due:v,time:v?(picking.time||''):''});picking=null},
+ due(id){const it=find(id);picking=f=>{change(()=>{const it=find(id);it.due=f.due;it.time=f.due?it.time||'':'';delete it.after;it.ask=(it.ask||[]).filter(d=>d.ask!=='when');retag(it)});render()};daySheet(it.due,it.time)},
+ urgent(id){shut();change(()=>{const it=find(id);it.urg=it.urg>0?0:1;retag(it)});render();toast(find(id).urg>0?'Marcada como urgente':'Não é mais urgente')},
+ // Hoje não: sai da frente até amanhã. A terceira vez conta como sinal de que não é prioridade.
+ snooze(id){
+  const it=find(id),was=[it.after,it.skips];
+  change(()=>{const it=find(id);it.after=Organiza.iso(Organiza.day(Date.now(),1));it.skips=(it.skips||0)+1});buzz(8);render();
+  toast('Volta amanhã',()=>{change(()=>{const it=find(id);if(it)[it.after,it.skips]=was});render()});
+ },
+ solve(id,b){
+  const x=find(id),[ask,v]=b.dataset.text.split('|');if(!x)return;
+  if(ask==='project'&&v==='?'){choosing={now:x.project,set(to){settled(id,ask,to)}};return projectSheet()}
+  settled(id,ask,v);
+ },
+ link1(){if(native&&native.pick)native.pick('tree');else tell('Só no celular','A ligação com o Drive funciona no aplicativo instalado.')},
+ link2(){if(native&&native.pick)native.pick('files')},
+ refresh(){shipping=asking=0;if(db.link)change(()=>{db.link.fail='';db.link.deaf='';db.link.mark=''});look4();soon(0);toast('Procurando novidade…')},
+ unlink(){sure('Desligar do Drive','O celular e o PC param de se atualizar. Nada é apagado de nenhum lado.','Desligar',()=>{if(native.unlink)native.unlink();change(()=>{db.link=null});render()})},
+ before(){const raw=native&&native.guarded?native.guarded():'';if(!raw)return tell('Nenhuma cópia ainda','A primeira é feita antes da próxima atualização.');try{restore({db:JSON.parse(raw)})}catch(e){tell('A cópia não abriu','O que está no celular não mudou.')}}
+});
+let picking=null;
+function settled(id,ask,v){
+ const keep=JSON.stringify(find(id)),mind=JSON.stringify(db.mind||null);
+ if(!change(()=>{
+  const x=find(id),guess=x.project;
+  if(x.ask){x.ask=x.ask.filter(d=>d.ask!==ask);if(!x.ask.length)delete x.ask}
+  if(ask==='project'&&v!==x.project){db.mind=Organiza.correct(db.mind,{raw:x.raw||x.text,project:guess,kind:x.kind},{project:v},{projects:db.projects,items:db.items.filter(o=>o!==x)});x.project=v;x.edit=x.rev=now()}
+  if(ask==='when'&&v!==(x.due||'')){x.due=v;if(!v)x.time='';retag(x)}
+  if(ask==='same'&&v==='yes')discard(x);
+  if(ask==='still'){if(v==='done'){x.done=true;x.checked=x.rev=now()}else if(v==='drop'){if(x.pc){x.kept=due(x).day;x.urg=-1;retag(x)}else discard(x)}else{x.kept=due(x).day;x.due=v==='today'?Organiza.iso(new Date()):'';x.time='';retag(x);if(!x.due)x.kept=(due(x)||{}).day||''}}
+ }))return;
+ wise=null;buzz(10);if(doubts().length)render();else back();
+ toast({project:'Anotado. Da próxima eu acerto',when:'Prazo acertado',same:v==='yes'?'Ficou uma só':'Ficam as duas',still:{done:'Concluída',drop:'Saiu da frente'}[v]||'Prazo acertado'}[ask],()=>{change(()=>{const it=JSON.parse(keep),at=db.items.findIndex(x=>x.id===id);it.rev=now();if(!it.pc)it.edit=it.rev;it.tag=it.rev;if(it.done!==(find(id)||{}).done)it.checked=it.rev;if(at<0)db.items.unshift(it);else db.items[at]=it;db.lost=(db.lost||[]).filter(x=>x.id!==id);db.gone=db.gone.filter(x=>x!==id);db.mind=JSON.parse(mind)||undefined});wise=null;render()});
+}
+function daySheet(now1,time){
+ const n=Date.now(),d=k=>Organiza.iso(Organiza.day(n,k)),wd=new Date().getDay(),opt=(v,name)=>item('day','clock',name,v?dayText(v).replace(/^(hoje|amanhã)$/,WD[(wd+Organiza.gap(v,n))%7]+', '+v.slice(8)+'/'+v.slice(5,7)):'',{id:v,on:(now1||'')===v});
+ if(picking)picking.time=time||'';
+ sheet('Para quando?',card([opt(d(0),'Hoje'),opt(d(1),'Amanhã'),wd<5?opt(d(5-wd||7),'Sexta'):'',opt(d((8-wd)%7||7),'Segunda que vem'),opt('','Sem prazo')].join(''))+'<label class="field pickday">'+ico('clock')+'<span>Outro dia</span><input id="theday" type="date" value="'+(now1||'')+'"></label>');
+}
+
 function goBack(){
  if(hung.slip){closeSlip();return true}
  if($('sheet').open){shut();return true}
@@ -3102,8 +3835,8 @@ function caption(force){
 }
 // Medidas: o varão logo abaixo do título, os nomes logo acima da barra, a roupa no espaço que sobra.
 function measureRack(){
- const h=$('home'),W=h.clientWidth||window.innerWidth,H=h.clientHeight||window.innerHeight,bot=parseFloat(getComputedStyle(root).getPropertyValue('--bottom'))||0,nav=H-78-bot;
- const g0=$('gauge'),z=Math.max(1,Math.min(1.34,g0&&g0.offsetHeight/100||1));hung.roomy=H>=660*z;const flat=H<480,cap=flat?48:(hung.roomy?152:88)*z,names=nav-cap-8,rail=roof+(flat?62:Math.max(H<620?146:172,LOW.H-32)),room=names-6-rail,k=Math.max(.42,Math.min(1.5,W/384,room/358));
+ const h=$('home'),W=h.clientWidth||window.innerWidth,H=h.clientHeight||window.innerHeight,bot=parseFloat(getComputedStyle(root).getPropertyValue('--bottom'))||0,nav=H-(H<=430?4:78)-bot;
+ const g0=$('gauge'),z=Math.max(1,Math.min(1.34,g0&&g0.offsetHeight/100||1));hung.roomy=H>=660*z;const flat=H<480,cap=flat?H<=430?62:48:(hung.roomy?152:88)*z,names=nav-cap-8,rail=roof+(flat?62:Math.max(H<620?146:172,LOW.H-32)),room=names-6-rail,k=Math.max(.42,Math.min(1.5,W/384,room/358));
  Object.assign(C,{W:Math.max(1,W),H:Math.max(1,H),base:{scale:k,top:rail+Math.max(0,room-352*k)*.35}});C.fade=[-(names-24-C.base.top)/k,-(names-86-C.base.top)/k];
  // Em tela larga as roupas se afastam, até cada uma aparecer inteira.
  C.gap=Math.max(54,Math.min(196,(W/k/2-94)/2.5));hung.z=z;hung.tight=names-46*z<C.base.top+k*316;hung.names=names;const room1=$('deck').querySelector('.rackroom');if(room1)room1.classList.toggle('flat1',flat);const t=$('deck').querySelector('.tell');if(t)t.style.top=names+'px';
@@ -3172,7 +3905,7 @@ function hangUp(){
 function rest1(){if(!hung.on)return;hung.on=false;hung.order=null;cancelAnimationFrame(hung.frame);hung.frame=0;clearTimeout(hung.nap);C.pick=null;C.open=null;C.tide=null;C.drops=[];C.motes=[];for(const e of C.list){if(e.o)C.forget(e.o);e.o=null;e.x=NaN;e.lift=0;e.vlift=0}}
 function names(){
  const all=$('deck').querySelectorAll('.nm');if(!all.length)return;const y=hung.names-46*(hung.z||1),hide=C.open?1:0;
- all.forEach((b,i)=>{const e=C.list[i];if(!e)return;const u=i-C.S,a=Math.abs(u),see=Math.max(0,Math.min(1,(a-.55)*3.2))*Math.max(0,Math.min(1,(1.9-a)*2.4))*(1-hide)*(hung.tight?0:1),x=C.W/2+(isNaN(e.x)?e.want||0:e.x)*C.scale;b.style.transform='translate3d('+(x-44).toFixed(1)+'px,'+y.toFixed(1)+'px,0)';b.style.opacity=see.toFixed(2);b.style.pointerEvents=see>.3?'':'none'});
+ all.forEach((b,i)=>{const e=C.list[i];if(!e)return;const u=i-C.S,a=Math.abs(u),see=Math.max(0,Math.min(1,(a-.55)*3.2))*Math.max(0,Math.min(1,(1.9-a)*2.4))*(1-hide)*(hung.tight?0:1),x=Math.max(50,Math.min(C.W-50,C.W/2+(isNaN(e.x)?e.want||0:e.x)*C.scale));b.style.transform='translate3d('+(x-44).toFixed(1)+'px,'+y.toFixed(1)+'px,0)';b.style.opacity=see.toFixed(2);b.style.pointerEvents=see>.3?'':'none'});
 }
 // O relógio do armário. Quando tudo sossega ele dorme, e só acorda com o dedo ou com a próxima brisa.
 function stirUp(){clearTimeout(hung.nap);if(hung.frame||!hung.on||!hung.light||document.hidden)return;hung.then=0;hung.frame=requestAnimationFrame(turnRack)}
@@ -3327,7 +4060,12 @@ start();
 attire();
 // Abertura: a maré sobe, o sol vai para o lugar da hora e as jangadas chegam.
 if(lively()){sea.rise=0;sea.view={H:250,hy:210,zoom:.8}}
+if(native&&native.link){const l=JSON.parse(native.link()||'{}');if(l.on&&!db.link)change(()=>{db.link={me:newId().slice(0,8),phone:l.phone||'Celular',on:Date.now(),mode:l.mode||'tree'}});else if(!l.on&&db.link)db.link.fail='perm'}
 render();
+// Olha ao abrir, ao voltar para a tela e a cada 45 segundos com ela à vista. Ao sair, leva o que faltar.
+if(live()){look4();soon(1500)}
+setInterval(()=>{if(!document.hidden){settleIn();look4()}},45e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ship();else{look4();soon(800);home()}});
 if(lively()){
  [...$('deck').querySelectorAll('.sky h1>span,.sky p')].forEach((x,i)=>glide(x,[{transform:'translate3d(0,44px,0)',opacity:0},{transform:'none',opacity:1}],760,{delay:90+i*80}));
  [...$('deck').querySelectorAll('.band')].slice(0,3).forEach((x,i)=>glide(x,[{transform:'translate3d(0,120px,0)',opacity:0},{transform:'none',opacity:1}],820,{delay:140+i*70}));
