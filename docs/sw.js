@@ -1,5 +1,5 @@
 // Guarda a Central no celular para abrir sem internet e recebe arquivos enviados por outros aplicativos.
-const VERSAO='89975e2eb1bc',CASA='central-'+VERSAO,ARQUIVOS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-cheio-512.png'];
+const VERSAO='81804b566a88',CASA='central-'+VERSAO,ARQUIVOS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-cheio-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CASA);
  await c.addAll(ARQUIVOS.map(x=>new Request(x,{cache:'reload'})));

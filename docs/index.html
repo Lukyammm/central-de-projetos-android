@@ -1070,7 +1070,7 @@ const kinds={task:'Tarefa',note:'Nota',prompt:'Pergunta para IA',answer:'Respost
 const limits={task:300,note:4000,prompt:1599,answer:2000};
 const anyWay='Faça como achar melhor e me diga o que escolheu.';
 // O mar da Central. Formas chapadas, como papel recortado, na mesma família da paisagem do Windows. Cada coisa diz algo:
-// o sol e a lua mostram a hora, cada jangada é um projeto com coisa em aberto e o farol acende quando há decisão esperando.
+// o sol e a lua mostram a hora, cada jangada é um projeto com coisa em aberto e o farol acende com decisão esperando ou tarefa para hoje.
 const tones=(()=>{
  const names=['sky','high','low','sun','far','mid','near','glint','land','cliff','cloud','ink','soft'];
  const make=text=>text.trim().split('\n').map(l=>{const [h,...c]=l.trim().split(/\s+/);return {h:+h,c:c.map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)))}});
@@ -1195,7 +1195,7 @@ function paintSea(c,s){
  c.fillStyle=p.land;c.beginPath();c.moveTo(-2,hy+3);c.lineTo(-2,hy-11*k);c.quadraticCurveTo(W*.1,hy-19*k,W*.22,hy-9*k);c.quadraticCurveTo(W*.3,hy-3*k,W*.42,hy+3);c.fill();
  if(s.wing)wing(c,s.wing.x*W,s.wing.y*hy,s.wing.size*k,s.wing.beat,p.ink);
  else if(sunny&&(s.zoom||1)>.8){c.strokeStyle=p.soft;c.lineWidth=1.5;c.lineCap='round';for(const [u,y,z] of [[.17,.8,1],[.24,.76,.8],[.11,.85,.7]]){const x=u*W+Math.sin(t*.13+z*9)*16,b=Math.sin(t*3.1*z+z*20)*2.6;let yy=hy*y+Math.sin(t*.4+z*5)*3;for(const [right,top,bottom] of s.text||[])if(yy>top-6&&yy<bottom+8&&x<right+14)yy=bottom+8+6*z;c.beginPath();c.moveTo(x-9*z,yy-b);c.quadraticCurveTo(x-4*z,yy-5*z-b*.3,x,yy);c.quadraticCurveTo(x+5*z,yy-6*z-b*.3,x+10*z,yy-b-1);c.stroke()}}
- // Farol. O facho gira e só existe quando há decisão esperando.
+ // Farol. O facho gira e só existe quando algo pede atenção hoje ou quando alguém toca nele.
  const lx=W*.885,ly=hy-24*k,lens=ly-48*k,behind=Math.sin(s.beam.turn)<0;s.spots={lamp:[lx,lens,34*k],sun:[sx,sy1,R+12]};
  if(s.lamp>.01&&behind)beacon(c,s,lx,lens,hy,k);
  const fill=(color,pts)=>{c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(lx+x*k,ly+y*k):c.moveTo(lx+x*k,ly+y*k));c.fill()};
@@ -1295,6 +1295,8 @@ const label=(n,s,p)=>n+' '+(n===1?s:p);
 const listed=x=>x.join(', ').replace(/, ([^,]*)$/,' e $1');
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
 const waiting=()=>db.decisions.filter(d=>!d.answer);
+// O que acende o farol: decisão esperando, tarefa para hoje ou atrasada. A que foi deixada para amanhã espera até lá.
+const pressing=()=>{const now=Date.now(),today=Organiza.iso(Organiza.day(now,0));return waiting().length>0||db.items.some(x=>{if(!openTask(x)||x.after>today)return false;const d=due(x);return !!d&&x.kept!==d.day&&Organiza.gap(d.day,now)<=0})};
 
 // O PC confirma a versão de cada item que recebeu. Mudou depois disso, tem o que levar.
 const delivered=x=>(db.got[x.id]||0)>=(x.rev||0);
@@ -1681,14 +1683,16 @@ function sail(ms){
  const dt=ms/1000,far=look.tab==='home'?WIDE:LOW,goal={H:far.H+roof,hy:far.hy+roof,zoom:far.zoom},v=sea.view,s=sea.speed;sea.time+=dt;
  for(const k of ['H','hy','zoom'])for(let left=dt;left>0;left-=.004){const h=Math.min(.004,left);s[k]+=((goal[k]-v[k])*150-s[k]*19)*h;v[k]+=s[k]*h}
  for(let i=0;i<Math.min(3,Math.round(ms/8));i++)sea.pool.step();
- const lit=waiting().length?1:0;sea.lamp+=((lit&&aspect().lamp?1:0)-sea.lamp)*Math.min(1,dt*2.6);sweep(dt);
+ if(!(sea.time<sea.check)){sea.lit=pressing();sea.check=sea.time+.5}
+ // O toque também acende, só enquanto a luz dá a volta.
+ sea.lamp+=(((sea.lit||beam.on)&&aspect().lamp?1:0)-sea.lamp)*Math.min(1,dt*2.6);sweep(dt);
  sea.rise=Math.min(1,sea.rise+dt/1.5);
  for(const b of sea.boats){b.arrive=Math.max(-.6,Math.min(1,b.arrive+dt*(b.gone?-.55:.75)));b.hop=Math.max(0,b.hop-dt*1.5)}
  sea.boats=sea.boats.filter(b=>!b.gone||b.arrive>0);
  for(const d of sea.drops){d.vy+=620*dt;d.x+=d.vx*dt;d.y+=d.vy*dt}
  sea.drops=sea.drops.filter(d=>d.y<sea.view.H+6);
  if(sea.wing){sea.wing.t+=dt/8;if(sea.wing.t>1){sea.wing=null;sea.next=sea.time+34}}
- else if(!lit&&sea.time>sea.next&&(db.items.length||db.decisions.length)&&!db.items.some(openTask))fly();
+ else if(!sea.lit&&sea.time>sea.next&&(db.items.length||db.decisions.length)&&!db.items.some(openTask))fly();
 }
 function pose(){
  const w=sea.wing;if(!w)return null;
@@ -1779,7 +1783,7 @@ function show(x){
  if(!x.ctx||!size(x))return;const {ctx,c,w,h,ratio}=x,kind=c.dataset.sea,t=sea.time,hour=hourNow();
  ctx.setTransform(ratio,0,0,ratio,0,0);
  if(kind==='main'){
- if(calm.matches){const far=look.tab==='home'?WIDE:LOW;sea.view={H:far.H+roof,hy:far.hy+roof,zoom:far.zoom};sea.lamp=waiting().length&&aspect().lamp?1:0}
+ if(calm.matches){const far=look.tab==='home'?WIDE:LOW;sea.view={H:far.H+roof,hy:far.hy+roof,zoom:far.zoom};sea.lamp=pressing()&&aspect().lamp?1:0}
  const v=sea.view;
  const s={W:w,H:v.H,horizon:v.hy,zoom:v.zoom,t,hour,dark,bg:depth[0],pool:sea.pool,lamp:sea.lamp,beam,text:sea.text,push:sea.push,rise:out(sea.rise),boats:sea.boats,wing:pose(),drops:sea.drops,stamp:Date.now()};paintSea(ctx,s);sea.spots=s.spots;sea.push=sea.push===undefined||calm.matches?s.need:sea.push+(s.need-sea.push)*.09;
  ctx.fillStyle=depth[0];ctx.fillRect(0,v.H-1,w,h);return floatCard(w);
@@ -2000,7 +2004,7 @@ const themes=[['auto','Automático'],['light','Claro'],['dark','Escuro']];
 const themeName=()=>({'':'Tema automático',light:'Tema claro',dark:'Tema escuro'})[aspect().theme];
 function lights(){
  const a=aspect(),row=(id,icon,name,text,on,off)=>'<button class="item flat" role="switch" aria-checked="'+on+'" data-do="light" data-id="'+id+'"'+(off?' disabled':'')+'>'+ico(icon)+'<span><span class="name">'+name+'</span><small>'+text+'</small></span><i class="switch"></i></button>';
- return row('lamp','lamp','Farol',a.lamp?'Acende quando há decisão esperando.':'Fica apagado, mesmo com decisão esperando.',a.lamp)+row('glare','glare','Luz que ofusca',calm.matches?'Parada: seu celular pede menos movimento.':!a.lamp?'Precisa do farol ligado.':'De vez em quando, no Início. Toque no farol para chamar.',a.glare&&a.lamp&&!calm.matches,!a.lamp||calm.matches);
+ return row('lamp','lamp','Farol',a.lamp?'Acende com decisão esperando, tarefa para hoje ou atrasada.':'Fica apagado, mesmo com algo esperando.',a.lamp)+row('glare','glare','Luz que ofusca',calm.matches?'Parada: seu celular pede menos movimento.':!a.lamp?'Precisa do farol ligado.':'De vez em quando, no Início. Toque no farol para chamar.',a.glare&&a.lamp&&!calm.matches,!a.lamp||calm.matches);
 }
 
 // Folha que sobe de baixo, para escolher e confirmar.
@@ -2409,7 +2413,7 @@ document.addEventListener('click',e=>{
  if(!b&&!racked()&&e.target.closest('#home .sky')){const boat=boatAt(e.clientX,e.clientY);if(boat){const r=$('sea').getBoundingClientRect(),[x,y]=boat.at;boat.hop=1;origin={k:'p'+boat.id,drop:true,box:{left:r.left+x-16,top:r.top+y-16,right:r.left+x+16,bottom:r.top+y+16,width:32,height:32}};acts.project(boat.id);origin=null;return}
  // O sol e a lua abre a Aparência. Tocar no farol chama a luz no Início ou abre as decisões.
  const r=$('sea').getBoundingClientRect(),dist=spot=>spot?Math.hypot(r.left+spot[0]-e.clientX,r.top+spot[1]-e.clientY):1e9,dSun=sea.spots&&dist(sea.spots.sun),dLamp=sea.spots&&dist(sea.spots.lamp),hitSun=sea.spots&&sea.spots.sun&&dSun<Math.max(26,sea.spots.sun[2]),hitLamp=sea.spots&&sea.spots.lamp&&dLamp<Math.max(26,sea.spots.lamp[2]);
- if(hitLamp&&(!hitSun||dLamp<=dSun)){if(!waiting().length||!ready()||!aspect().lamp||!aspect().glare||!lively())return acts.asks();beam.ask=true;if(sea.lamp<.85)sea.lamp=.85;if(!beam.on)beam.on=1;buzz(8);wake();return}
+ if(hitLamp&&(!hitSun||dLamp<=dSun)){if(!ready()||!aspect().lamp||!aspect().glare||!lively())return acts.asks();beam.ask=true;if(sea.lamp<.85)sea.lamp=.85;if(!beam.on)beam.on=1;buzz(8);wake();return}
  if(hitSun)return acts.aspect();return}
  if(!b||b.disabled)return;
  const act=b.dataset.do,again=act===tap.act&&e.timeStamp-tap.at<600;tap={act,at:e.timeStamp};
